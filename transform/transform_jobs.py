@@ -1,0 +1,350 @@
+"""Transform silver jobs into analysis-ready (gold) tables.
+
+Input : data/processed/jobs.csv            (silver, from ingest_jsearch.py)
+        data/processed/jobs_headcount.csv   (silver, from ingest_headcount.py, if present)
+Output: data/processed/jobs_clean.csv       one row per deduped job, with role_family,
+                                            relevance, salary and skill columns
+        data/processed/job_skills.csv       long format: one row per job x skill
+        data/processed/skill_summary.csv    % of jobs asking for each skill, per role family
+
+Run from the project root:  python transform/transform_jobs.py
+"""
+import argparse
+import csv
+import re
+from collections import defaultdict
+from pathlib import Path
+
+# ---------- role classification (by title, first match wins) ----------
+# Order matters: noise is checked first, then the most specific roles.
+ROLE_RULES = [
+    ("noise", r"data\s*cent(er|re)|facilit|chargeman|electrical engineer|civil|structural|commissioning"
+              r"|cabling|\belv\b|field service|hardware engineer|failure analysis|\bfa engineer"
+              r"|metrology|epitaxy|yield|process engineer|quality engineer|reliability engineer"
+              r"|chemical|laborator|costing engineer|equipment|signal integrity|\behs\b"
+              r"|product engineer|\bnpi\b|reservoir|sales engineer|\boem\b|field deployment|warranty|field quality"
+              r"|training|participant|\bhrd[cf]\b"),
+    ("other", r"backend|full[- ]?stack|software engineer|software / ai|identity|cloud (platform )?engineer"
+              r"|site reliability|application support|application engineer|security engineer"
+              r"|team manager|engineering support|engineering data|data services|database"
+              r"|business operations intern|service platform|digital solutions"
+              r"|sales manager|head of sales|business development|transcript|task creator"
+              r"|data protection|supply planner|compensation analyst"),
+    ("data_scientist", r"data scien|scientist|machine learning|\bml engineer"),
+    ("analytics_engineer", r"analytics engineer|analytical engineer|analytics engineering"),
+    ("data_engineer", r"data engineer|data engineering|\betl\b|data platform|data warehouse|\bedw\b"
+                      r"|big data|databricks|informatica|snowflake|data architecture|data ingestion"
+                      r"|data pipeline|data factory"),
+    ("bi", r"business intelligence|\bbi\b|power bi|dashboard|\bsac\b"),
+    ("data_analyst", r"data analy|analyst|analytics manager"),
+]
+ROLE_RULES = [(name, re.compile(pat, re.I)) for name, pat in ROLE_RULES]
+RELEVANT_ROLES = {"data_engineer", "analytics_engineer", "bi", "data_analyst", "data_scientist"}
+
+# Aggregators send rewritten summaries instead of the full ad
+AGGREGATORS = {"jobleads", "trabajo.org", "jooble", "talent.com", "expertini", "malaysia jobs expertini"}
+SUMMARY_CHARS = 800
+
+# ---------- skills dictionary: name -> (category, regex) ----------
+SKILLS = {
+    # languages
+    "SQL": ("language", r"\bsql\b|t-sql"),
+    "Python": ("language", r"\bpython\b"),
+    "R": ("language", r"\b(?:python|sql)\s*(?:,|/|and|or)\s*r\b|\br\s*(?:,|/|and|or)\s*(?:python|sql)\b|\br programming\b|\brstudio\b"),
+    "Scala": ("language", r"\bscala\b"),
+    "SAS": ("language", r"\bsas\b"),
+    "Java": ("language", r"\bjava\b(?!script)"),
+    # processing / big data
+    "Spark / PySpark": ("processing", r"\b(?:py)?spark\b"),
+    "Hadoop": ("processing", r"\bhadoop\b"),
+    "Hive": ("processing", r"\bhive\b"),
+    "Kafka": ("processing", r"\bkafka\b"),
+    "Flink": ("processing", r"\bflink\b"),
+    # platforms / warehouses
+    "Databricks": ("platform", r"\bdatabricks\b"),
+    "Snowflake": ("platform", r"\bsnowflake\b"),
+    "BigQuery": ("platform", r"\bbig\s?query\b"),
+    "Redshift": ("platform", r"\bredshift\b"),
+    "Synapse": ("platform", r"\bsynapse\b"),
+    "Microsoft Fabric": ("platform", r"\bmicrosoft fabric\b|\bfabric\b"),
+    "Delta Lake": ("platform", r"\bdelta lake\b|\bdelta tables?\b|delta live tables|\bdlt\b"),
+    # orchestration / ETL tools
+    "Airflow": ("orchestration", r"\bairflow\b"),
+    "dbt": ("orchestration", r"\bdbt\b"),
+    "Azure Data Factory": ("orchestration", r"\bdata factory\b|\badf\b"),
+    "AWS Glue": ("orchestration", r"\bglue\b"),
+    "Informatica": ("orchestration", r"\binformatica\b"),
+    "Talend": ("orchestration", r"\btalend\b"),
+    "SSIS": ("orchestration", r"\bssis\b"),
+    "NiFi": ("orchestration", r"\bnifi\b"),
+    "Prefect": ("orchestration", r"\bprefect\b"),
+    # cloud
+    "AWS": ("cloud", r"\baws\b|amazon web services"),
+    "Azure": ("cloud", r"\bazure\b"),
+    "GCP": ("cloud", r"\bgcp\b|google cloud"),
+    # BI
+    "Power BI": ("bi", r"\bpower\s?bi\b|\bdax\b"),
+    "Tableau": ("bi", r"\btableau\b"),
+    "Looker": ("bi", r"\blooker\b"),
+    "Google Analytics / GA4": ("bi", r"\bga4\b|google analytics"),
+    "Qlik": ("bi", r"\bqlik"),
+    "Excel": ("bi", r"(?<!to )\bexcel\b(?! in\b| at\b)"),
+    # devops
+    "Git": ("devops", r"\bgit\b|github|gitlab"),
+    "PowerShell": ("devops", r"\bpowershell\b"),
+    "CI/CD": ("devops", r"ci\s*/\s*cd|continuous integration|continuous deployment"),
+    "Docker": ("devops", r"\bdocker\b|container"),
+    "Kubernetes": ("devops", r"kubernetes|\bk8s\b"),
+    "Terraform": ("devops", r"\bterraform\b|infrastructure[- ]as[- ]code|\biac\b"),
+    # ML / AI
+    "Machine Learning": ("ml_ai", r"machine learning|\bml\b"),
+    "GenAI / LLM": ("ml_ai", r"\bllms?\b|generative ai|\bgen\s?ai\b|\brag\b|large language|copilot|openai|\bchatgpt\b|\bclaude\b|\bgemini\b"),
+    "TensorFlow / PyTorch": ("ml_ai", r"tensorflow|pytorch|keras"),
+    "MLflow": ("ml_ai", r"\bmlflow\b"),
+    "NLP": ("ml_ai", r"\bnlp\b|natural language processing"),
+    "RPA": ("ml_ai", r"\brpa\b|uipath|power automate|robotic process"),
+    # databases
+    "PostgreSQL": ("database", r"postgres"),
+    "MySQL": ("database", r"\bmysql\b"),
+    "Oracle": ("database", r"\boracle\b"),
+    "SQL Server": ("database", r"sql server|\bmssql\b"),
+    "NoSQL / MongoDB": ("database", r"nosql|mongodb|cassandra"),
+    # concepts
+    "ETL / ELT": ("concept", r"\betl\b|\belt\b"),
+    "Data Modelling": ("concept", r"data model|dimensional model|star schema|snowflake schema"),
+    "Data Warehouse": ("concept", r"data warehous|\bedw\b"),
+    "Data Lake / Lakehouse": ("concept", r"data lake|lakehouse|medallion"),
+    "Data Quality": ("concept", r"data quality|data validation"),
+    "Data Governance": ("concept", r"data governance|data lineage|data catalog|unity catalog|\bgdpr\b|\bpdpa\b"),
+    "Streaming / Real-time": ("concept", r"streaming|real[- ]time"),
+    "APIs / REST": ("concept", r"\bapis?\b|\brestful\b"),
+    "FastAPI": ("language", r"\bfastapi\b"),
+    "Master Data (MDM)": ("concept", r"\bmdm\b|master data"),
+    # business systems (added from new_terms review, Dec 2026)
+    "Salesforce": ("business_system", r"\bsalesforce\b"),
+    "SAP / ERP": ("business_system", r"\bsap\b|\berp\b"),
+    "CRM": ("business_system", r"\bcrm\b"),
+}
+SKILLS = {name: (cat, re.compile(pat, re.I)) for name, (cat, pat) in SKILLS.items()}
+
+# ---------- salary parsing ----------
+NUM = r"(\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d+)?)\s?(k)?"
+SALARY_RANGE = re.compile(rf"(?:rm|myr)\s?{NUM}\s*(?:-|–|to|and)\s*(?:rm|myr)?\s?{NUM}", re.I)
+SALARY_SINGLE = re.compile(rf"(?:rm|myr)\s?{NUM}", re.I)
+ANNUAL_HINT = re.compile(r"annum|annual|per year|a year|yearly|p\.a\.|/year", re.I)
+MONTHLY_HINT = re.compile(r"month|/mth|\bmonthly\b", re.I)
+JUNK = re.compile(r"#J-\d+-Ljbffr|\[HIDDEN TEXT\]", re.I)
+
+
+def to_number(num, k):
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+(?:,\d{2})?", num):  # European style: 4.200,00
+        num = num.split(",")[0].replace(".", "")
+    value = float(num.replace(",", ""))
+    return value * 1000 if k else value
+
+
+def structured_salary(r):
+    """Headcount pay object -> monthly MYR. Only MYR is used (no currency conversion)."""
+    lo, hi = r.get("job_min_salary") or "", r.get("job_max_salary") or ""
+    if not lo or (r.get("job_salary_currency") or "").upper() != "MYR":
+        return None
+    per_month = {"month": 1, "year": 1 / 12, "hour": 173.33}.get((r.get("job_salary_period") or "").lower())
+    if per_month is None:
+        return None
+    low = float(lo) * per_month
+    high = float(hi or lo) * per_month
+    if not (1500 <= low <= 80000):
+        return None
+    return round(low), round(high), "structured", f"{lo}-{hi or lo} MYR/{r['job_salary_period']}"
+
+
+def parse_salary(text):
+    """Return (min_monthly, max_monthly, salary_type, matched_text) or Nones."""
+    for pattern, kind in ((SALARY_RANGE, "range"), (SALARY_SINGLE, "single")):
+        for m in pattern.finditer(text):
+            after = text[m.end():m.end() + 40]
+            if re.match(r"\s*(?:billion|million|mil\b|bil\b)", after, re.I):
+                continue  # company revenue, not salary
+            groups = m.groups()
+            low = to_number(groups[0], groups[1])
+            high = to_number(groups[2], groups[3]) if kind == "range" else low
+            if kind == "range" and groups[3] and not groups[1]:
+                low *= 1000  # "RM 8 - 12k"
+            context = text[max(0, m.start() - 15):m.end() + 40]
+            annual = bool(ANNUAL_HINT.search(context)) or (not MONTHLY_HINT.search(context) and high >= 40000)
+            if annual:
+                low, high = low / 12, high / 12
+            if not (1500 <= low <= 80000 and 1500 <= high <= 80000):
+                continue  # not a plausible monthly salary
+            before = text[max(0, m.start() - 12):m.start()].lower()
+            salary_type = "cap" if kind == "single" and "up to" in before else kind
+            return round(low), round(high), salary_type, m.group(0)
+    return None, None, None, None
+
+
+# ---------- helpers ----------
+DEGREE_NOTE = re.compile(r"\((?:bachelor|degree|diploma)[^)]*\)", re.I)
+
+
+def classify(title):
+    # "Internship ... (Bachelor in Computer Science/Data Science)" is about the degree, not the role
+    title = DEGREE_NOTE.sub("", title or "")
+    for name, pattern in ROLE_RULES:
+        if pattern.search(title):
+            return name
+    return "other"
+
+
+def extract_skills(text):
+    return sorted(name for name, (_, pattern) in SKILLS.items() if pattern.search(text))
+
+
+def pick_best(group):
+    # prefer full ads over aggregator summaries, then the longest description
+    return max(group, key=lambda r: (r["is_summary"] == "0", int(r["desc_chars"] or 0)))
+
+
+def read_csv(path):
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
+def write_csv(path, rows, columns):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+# ---------- main ----------
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Silver jobs -> gold tables")
+    ap.add_argument("--input", nargs="+",
+                    default=["data/processed/jobs.csv", "data/processed/jobs_headcount.csv"],
+                    help="one or more silver CSVs; missing files are skipped")
+    ap.add_argument("--outdir", default="data/processed")
+    args = ap.parse_args(argv)
+
+    rows = []
+    for path in map(Path, args.input):
+        if not path.exists():
+            print(f"skip (not found): {path}")
+            continue
+        part = read_csv(path)
+        for r in part:
+            r.setdefault("source_name", "jsearch")
+            r["source_name"] = r["source_name"] or "jsearch"
+            # Headcount jobs the latest full run no longer returned are likely closed.
+            # Keep them (skill_trends needs history), but leave them out of skill_summary.
+            r["is_open"] = "0" if r.get("hc_status") == "not_seen" else "1"
+        print(f"read {len(part)} rows from {path}")
+        rows.extend(part)
+    outdir = Path(args.outdir)
+
+    # 1. clean + enrich every row
+    for r in rows:
+        r["job_description"] = JUNK.sub("", r["job_description"] or "").strip()
+        r["desc_chars"] = str(len(r["job_description"]))
+        r["role_family"] = classify(r["job_title"])
+        r["is_relevant"] = "1" if r["role_family"] in RELEVANT_ROLES else "0"
+        is_agg = (r["job_publisher"] or "").strip().lower() in AGGREGATORS
+        r["is_summary"] = "1" if is_agg or int(r["desc_chars"]) < SUMMARY_CHARS else "0"
+
+    # 2. dedup across publishers on dedup_key, keep the best copy
+    groups = defaultdict(list)
+    for r in rows:
+        groups[r["dedup_key"]].append(r)
+    clean = []
+    for key, group in groups.items():
+        best = dict(pick_best(group))
+        best["n_copies"] = len(group)
+        best["all_publishers"] = ";".join(sorted({g["job_publisher"] for g in group if g["job_publisher"]}))
+        best["all_sources"] = ";".join(sorted({g["source_name"] for g in group}))
+        best["first_seen_at"] = min(g["first_seen_at"] for g in group)
+        best["is_open"] = "1" if any(g["is_open"] == "1" for g in group) else "0"
+        clean.append(best)
+
+    # 3. salary + skills
+    skill_rows = []
+    for r in clean:
+        text = f"{r['job_title']}\n{r['job_description']}"
+        lo, hi, kind, matched = structured_salary(r) or parse_salary(r["job_title"])
+        if lo is None:
+            lo, hi, kind, matched = parse_salary(r["job_description"])
+        r["salary_min_month"], r["salary_max_month"] = lo or "", hi or ""
+        r["salary_type"], r["salary_text"] = kind or "", matched or ""
+        skills = extract_skills(text)
+        r["skills"] = ";".join(skills)
+        r["n_skills"] = len(skills)
+        if r["is_relevant"] == "1":
+            for s in skills:
+                skill_rows.append({"job_uid": r["job_uid"], "role_family": r["role_family"],
+                                   "skill": s, "category": SKILLS[s][0], "is_open": r["is_open"]})
+
+    # 4. skill summary: share of OPEN relevant jobs per role family asking for each skill
+    relevant = [r for r in clean if r["is_relevant"] == "1" and r["is_open"] == "1"]
+    # Aggregator summaries rarely list tools, so pct_full_ads (full job ads only) is the
+    # more reliable number; pct (all jobs) is a lower bound.
+    summary_flag = {r["job_uid"]: r["is_summary"] == "1" for r in relevant}
+    family_totals, family_full = defaultdict(int), defaultdict(int)
+    for r in relevant:
+        for fam in (r["role_family"], "all"):
+            family_totals[fam] += 1
+            family_full[fam] += r["is_summary"] == "0"
+    counts, counts_full = defaultdict(int), defaultdict(int)
+    for s in skill_rows:
+        if s["is_open"] != "1":
+            continue
+        for fam in (s["role_family"], "all"):
+            counts[(fam, s["skill"])] += 1
+            counts_full[(fam, s["skill"])] += not summary_flag[s["job_uid"]]
+    summary = []
+    for (family, skill), n in counts.items():
+        full_n, full_total = counts_full[(family, skill)], family_full[family]
+        summary.append({"role_family": family, "skill": skill, "category": SKILLS[skill][0],
+                        "jobs_with_skill": n, "jobs_in_family": family_totals[family],
+                        "pct": round(100 * n / family_totals[family], 1),
+                        "full_ads_with_skill": full_n, "full_ads_in_family": full_total,
+                        "pct_full_ads": round(100 * full_n / full_total, 1) if full_total else ""})
+    summary.sort(key=lambda s: (s["role_family"], -s["jobs_with_skill"]))
+
+    # 5. write gold tables
+    clean_cols = ["job_uid", "job_title", "employer_name", "role_family", "is_relevant", "is_summary", "is_open",
+                  "source_name", "all_sources", "job_publisher", "all_publishers", "n_copies", "job_city", "job_state", "job_country",
+                  "job_is_remote", "job_employment_type", "job_posted_at_utc", "first_seen_at",
+                  "salary_min_month", "salary_max_month", "salary_type", "salary_text",
+                  "n_skills", "skills", "desc_chars", "job_apply_link", "search_query", "job_description"]
+    write_csv(outdir / "jobs_clean.csv", clean, clean_cols)
+    write_csv(outdir / "job_skills.csv", skill_rows, ["job_uid", "role_family", "skill", "category", "is_open"])
+    write_csv(outdir / "skill_summary.csv", summary,
+              ["role_family", "skill", "category", "jobs_with_skill", "jobs_in_family", "pct",
+               "full_ads_with_skill", "full_ads_in_family", "pct_full_ads"])
+
+    # 6. console report
+    print(f"silver rows:            {len(rows)}")
+    print(f"after dedup:            {len(clean)}  (removed {len(rows) - len(clean)} duplicates)")
+    n_closed = sum(r["is_open"] == "0" for r in clean)
+    print(f"closed (not_seen), kept for trends only: {n_closed}")
+    print(f"relevant open data jobs: {len(relevant)}")
+    by_source = defaultdict(int)
+    for r in relevant:
+        by_source[r["all_sources"]] += 1
+    print("  by source: " + ", ".join(f"{k} {v}" for k, v in sorted(by_source.items())))
+    by_family = defaultdict(int)
+    for r in clean:
+        by_family[r["role_family"]] += 1
+    for family, n in sorted(by_family.items(), key=lambda x: -x[1]):
+        print(f"  {family:20} {n}")
+    with_salary = [r for r in relevant if r["salary_min_month"] != ""]
+    print(f"relevant jobs with salary: {len(with_salary)} ({100 * len(with_salary) / max(len(relevant), 1):.0f}%)")
+    n_full = sum(r["is_summary"] == "0" for r in relevant)
+    print(f"full ads (not summaries): {n_full} of {len(relevant)}")
+    print("\nTop 15 skills, all relevant jobs   (all jobs % | full ads %):")
+    for s in [x for x in summary if x["role_family"] == "all"][:15]:
+        print(f"  {s['pct']:5.1f}% | {s['pct_full_ads']:5.1f}%  {s['skill']}")
+    print(f"\nWrote jobs_clean.csv, job_skills.csv, skill_summary.csv to {outdir}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,19 @@
+# data stays local (raw API responses + generated tables)
+data/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# secrets (keys live in Documents\config, but just in case)
+.env
+*key*.json
+*token*.json
+
+# editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
