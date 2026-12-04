@@ -272,6 +272,12 @@ DEGREE_FIELDS = {
                                  r"(?<!computing )\bsciences?\b(?=\s*(?:,|/|or\b|and\b|\)))",
 }
 DEGREE_FIELDS = {n: re.compile(p, re.I) for n, p in DEGREE_FIELDS.items()}
+# Gig / AI-training task work titled "Data Analyst" (map raters, search evaluators, AI-training "SMEs"):
+# paid per task as contractors, not data jobs. Checked on title + description.
+GIG_WORK = re.compile(r"online data analyst|task-based (?:opportunity|work|position)"
+                      r"|rate based on its estimated completion time|qualification exam|evaluate (?:english )?"
+                      r"(?:language )?search results|ai training (?:and evaluation )?(?:data|project)|crowd ?work"
+                      r"|help (?:train|improve) ai (?:models|systems)|web-based evaluation tasks", re.I)
 MANUFACTURING = re.compile(r"semiconductor|manufactur|\bwafer|\bfab\b|\bmes\b|manufacturing execution|\boee\b", re.I)
 
 
@@ -354,6 +360,8 @@ def main(argv=None):
         r["desc_chars"] = str(len(r["job_description"]))
         r["role_family"] = classify(r["job_title"])
         r["seniority"] = seniority(r["job_title"])
+        if r["role_family"] in RELEVANT_ROLES and GIG_WORK.search(f"{r['job_title']}\n{r['job_description']}"):
+            r["role_family"] = "other"   # gig / AI-training task work, not a data job
         r["is_relevant"] = "1" if r["role_family"] in RELEVANT_ROLES else "0"
         is_agg = (r["job_publisher"] or "").strip().lower() in AGGREGATORS
         r["is_summary"] = "1" if is_agg or int(r["desc_chars"]) < SUMMARY_CHARS else "0"

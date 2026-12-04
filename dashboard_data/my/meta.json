@@ -1,12 +1,12 @@
 {
   "country": "MY",
-  "generated_at": "2026-12-04 09:00 UTC",
-  "open_relevant_jobs": 580,
-  "full_ads": 435,
-  "employers": 340,
+  "generated_at": "2026-12-04 09:09 UTC",
+  "open_relevant_jobs": 576,
+  "full_ads": 433,
+  "employers": 337,
   "with_salary": 22,
   "sources": {
-    "jsearch": 202,
+    "jsearch": 198,
     "headcount;jsearch": 16,
     "headcount": 362
   },
