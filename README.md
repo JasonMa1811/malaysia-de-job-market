@@ -6,7 +6,7 @@
 engineering, analytics engineering, data analyst, BI and data science job ads, cleans and deduplicates them,
 and measures which skills are in demand and which are rising.
 
-**Live dashboard:** https://malaysia-de-job-market-3q9tbqelarmtbmdun5pogk.streamlit.app/
+**Live dashboard:** https://malaysia-data-jobs.streamlit.app/
 
 <!-- Add a screenshot: save it as docs/dashboard.png and uncomment the line below -->
 <!-- ![Dashboard](docs/dashboard.png) -->
