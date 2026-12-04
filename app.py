@@ -423,7 +423,9 @@ def range_plot(df, group, order, by_role=False):
     """Middle half (25th-75th percentile) as a line, median as a dot: years asked per group."""
     base = alt.Chart(df).encode(y=alt.Y(f"{group}:N", sort=order, title=None, axis=alt.Axis(labelLimit=200)))
     rule = base.mark_rule(strokeWidth=3, color="#9dc8f7").encode(
-        x=alt.X("p25:Q", title="Years of experience asked", scale=alt.Scale(domain=[0, 10]),
+        # room on the right for the "6 yrs (n=14)" label after the longest line
+        x=alt.X("p25:Q", title="Years of experience asked",
+                scale=alt.Scale(domain=[0, max(10, int(df["p75"].max()) + 4)], nice=False),
                 axis=alt.Axis(tickCount=10, grid=False)), x2="p75:Q")
     color = (alt.Color(f"{group}:N", scale=ROLE_SCALE, legend=None) if by_role else alt.value(BLUE))
     tip = [f"{group}:N", alt.Tooltip("median:Q", title="median yrs"), alt.Tooltip("p25:Q", title="25th pct"),
