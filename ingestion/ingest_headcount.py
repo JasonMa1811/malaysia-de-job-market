@@ -37,14 +37,24 @@ KEY_FILE = Path(os.getenv("HEADCOUNTLABS_KEY_FILE",
 
 # Same role families as the JSearch queries. Broad on purpose: transform_jobs.py
 # removes the noise (data centre, fab roles, ...).
-TITLE_QUERY = ('(data AND (engineer:* | analyst:* | scien:*)) | (analytics AND engineer:*)'
-               ' | "business intelligence" | bi | etl | "data platform" | "big data" | databricks'
-               # Dec 2026: ML / AI engineering, data architecture and data governance roles
-               ' | "machine learning" | mlops | "ml engineer" | (ai AND engineer:*)'
-               ' | (data AND architect:*) | (data AND (governance | steward:*))'
-               # generic data leadership: "Head of Data", "Data Lead", "Director, Data & Analytics"
-               ' | ("head of" AND (data | analytics)) | "chief data" | (data AND (lead | manager:* | director:*))'
-               ' | (analytics AND (lead | director:*))')
+# API limits per title_advanced query: at most 400 characters and 64 "words or operators"
+# (a quoted phrase counts as one, AND / | / parentheses each count). So the search is split into
+# several queries; each is pulled separately and merged by job_id.
+TITLE_QUERIES = [
+    # core data roles
+    '(data AND (engineer:* | analyst:* | scien:* | architect:* | governance | steward:*))'
+    ' | (analytics AND engineer:*) | "business intelligence" | bi | etl | "big data" | databricks',
+    # leadership + ML / AI engineering
+    '(data AND (lead | manager:* | director:* | head | chief)) | (analytics AND (lead | director:* | head))'
+    ' | ((ai | ml | mlops) AND engineer:*) | "machine learning" | mlops',
+]
+TITLE_MAX_CHARS = 400
+TITLE_MAX_TOKENS = 64
+
+
+def query_tokens(query):
+    """Words + operators the way the API counts them: a quoted phrase is one, parentheses count."""
+    return len(re.findall(r'"[^"]*"|\(|\)|\||[^\s()|"]+', query))
 # Local-language titles, OR-ed onto TITLE_QUERY for that country.
 # Many Japanese ads use katakana titles, so English terms alone would miss them.
 EXTRA_TITLE_TERMS = {
@@ -54,9 +64,20 @@ EXTRA_TITLE_TERMS = {
 BASE_PARAMS = {"currentness": "current"}
 
 
-def title_query(country):
-    extra = EXTRA_TITLE_TERMS.get(country, [])
-    return " | ".join([TITLE_QUERY] + extra) if extra else TITLE_QUERY
+def title_queries(country):
+    """TITLE_QUERIES plus any local-language terms (appended while they fit), each within the API limits."""
+    queries = list(TITLE_QUERIES)
+    for term in EXTRA_TITLE_TERMS.get(country, []):
+        candidate = f"{queries[-1]} | {term}"
+        if len(candidate) <= TITLE_MAX_CHARS and query_tokens(candidate) <= TITLE_MAX_TOKENS:
+            queries[-1] = candidate
+        else:
+            queries.append(term)
+    for q in queries:
+        if len(q) > TITLE_MAX_CHARS or query_tokens(q) > TITLE_MAX_TOKENS:
+            raise SystemExit(f"title query over the API limit ({len(q)} chars, {query_tokens(q)} words/operators; "
+                             f"limits {TITLE_MAX_CHARS} / {TITLE_MAX_TOKENS}): {q[:80]}...")
+    return queries
 
 
 def silver_path(country):
@@ -238,7 +259,8 @@ def main(argv=None):
     cc = args.country
     silver_csv = silver_path(cc)
 
-    base_params = {**BASE_PARAMS, "country": cc, "title_advanced": title_query(cc)}
+    queries = title_queries(cc)
+    base_params = {**BASE_PARAMS, "country": cc}
     if args.date_posted != "all":
         since = date.today() - timedelta(days=DATE_POSTED_DAYS[args.date_posted])
         base_params["posted_since"] = since.isoformat()
@@ -247,8 +269,8 @@ def main(argv=None):
     session = requests.Session()
     session.headers["Authorization"] = f"Bearer {load_key()}"
 
-    total = call(session, "/v1/jobs/count", base_params).json()["count"]
-    print(f"Matching {cc} data jobs ({window}): {total}")
+    total = sum(call(session, "/v1/jobs/count", {**base_params, "title_advanced": q}).json()["count"] for q in queries)
+    print(f"Matching {cc} data jobs ({window}): {total}" + (f" across {len(queries)} queries" if len(queries) > 1 else ""))
     if args.count_only:
         return
     if total > args.max_records:
@@ -262,31 +284,35 @@ def main(argv=None):
     before = len(silver)
     seen, records, page, cursor = set(), 0, 0, None
 
-    # sort=updated keeps the cursor valid while new data is published
-    params = {**base_params, "limit": PAGE_SIZE, "sort": "updated", "include": "source_data"}
-    while True:
-        time.sleep(SLEEP_SECONDS)
-        page += 1
-        r = call(session, "/v1/jobs", {**params, **({"cursor": cursor} if cursor else {})})
-        body = r.json()
-        jobs = body.get("data") or []
-        records += int(r.headers.get("X-Data-Records-Charged", len(jobs)))
+    for qi, query in enumerate(queries, start=1):
+        # sort=updated keeps the cursor valid while new data is published
+        params = {**base_params, "title_advanced": query, "limit": PAGE_SIZE, "sort": "updated",
+                  "include": "source_data"}
+        cursor = None
+        while True:
+            time.sleep(SLEEP_SECONDS)
+            page += 1
+            r = call(session, "/v1/jobs", {**params, **({"cursor": cursor} if cursor else {})})
+            body = r.json()
+            jobs = body.get("data") or []
+            records += int(r.headers.get("X-Data-Records-Charged", len(jobs)))
 
-        raw_file = run_dir / f"{cc.lower()}_all_data_roles_p{page}_{run_ts[11:19].replace(':', '')}.json"
-        raw_file.write_text(json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"page {page}: {len(jobs)} jobs")
+            tag = f"q{qi}_" if len(queries) > 1 else ""
+            raw_file = run_dir / f"{cc.lower()}_all_data_roles_{tag}p{page}_{run_ts[11:19].replace(':', '')}.json"
+            raw_file.write_text(json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(f"page {page}: {len(jobs)} jobs")
 
-        for job in jobs:
-            row = flatten(job, run_ts, cc)
-            uid = row["job_uid"]
-            if uid in silver:
-                row["first_seen_at"] = silver[uid]["first_seen_at"]
-            silver[uid] = row
-            seen.add(uid)
+            for job in jobs:
+                row = flatten(job, run_ts, cc)
+                uid = row["job_uid"]
+                if uid in silver:
+                    row["first_seen_at"] = silver[uid]["first_seen_at"]
+                silver[uid] = row
+                seen.add(uid)
 
-        cursor = body.get("next_cursor")
-        if not cursor or not jobs:
-            break
+            cursor = body.get("next_cursor")
+            if not cursor or not jobs:
+                break
 
     # jobs we had before but this run no longer returned (full pull only)
     not_seen = 0
