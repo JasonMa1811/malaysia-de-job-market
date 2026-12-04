@@ -15,12 +15,12 @@ BLUE, RED = "#257de0", "#ec4647"          # series / rising, falling (diverging 
 SEQ = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]   # one-hue magnitude ramp
 ROLE_LABELS = {
     "all": "All data roles", "data_engineer": "Data Engineer", "analytics_engineer": "Analytics Engineer",
-    "data_analyst": "Data Analyst", "bi": "BI", "data_scientist": "Data Scientist",
+    "data_analyst": "Data Analyst", "bi": "BI", "data_scientist": "Data Scientist / ML",
 }
 COUNTRY_NAMES = {"my": "Malaysia", "jp": "Japan", "sg": "Singapore"}
 # one fixed colour per role, used on every tab (categorical slots 1-5, validated; roles are always labelled)
 ROLE_COLORS = {"Data Engineer": "#257de0", "Analytics Engineer": "#f47230", "Data Analyst": "#00b894",
-               "BI": "#f2a600", "Data Scientist": "#ee7fac"}
+               "BI": "#f2a600", "Data Scientist / ML": "#ee7fac"}
 ROLE_SCALE = alt.Scale(domain=list(ROLE_COLORS), range=list(ROLE_COLORS.values()))
 
 INK, INK_SOFT = "#191919", "#3d3d3d"     # text inks: dark enough to read, never the series color

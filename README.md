@@ -6,7 +6,7 @@
 engineering, analytics engineering, data analyst, BI and data science job ads, cleans and deduplicates them,
 and measures which skills are in demand and which are rising.
 
-**Live dashboard:** https://malaysia-data-jobs.streamlit.app/
+**Live dashboard:** https://malaysia-de-job-market-3q9tbqelarmtbmdun5pogk.streamlit.app/
 
 <!-- Add a screenshot: save it as docs/dashboard.png and uncomment the line below -->
 <!-- ![Dashboard](docs/dashboard.png) -->
@@ -64,7 +64,8 @@ JobStreet, LinkedIn and MyFutureJobs are not used: their terms and robots.txt do
 description (catches employer-name variants such as "EY" / "Ernst & Young"). 833 silver rows become 619 jobs.
 
 **Role classification.** Ordered title rules: noise (data centre, field engineering, training courses) first,
-then data scientist, analytics engineer, data engineer, BI, data analyst. Japanese titles are supported for
+then data scientist / ML (including ML, MLOps and AI engineers), analytics engineer, data engineer (including
+data architects), BI, data analyst (including data governance and stewardship). Japanese titles are supported for
 multi-country runs. A manual sample check found about 93% precision.
 
 **Skill shares.** About 60 skills matched with regex on **full ads only**: aggregator summaries rarely list

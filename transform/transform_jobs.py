@@ -35,13 +35,18 @@ ROLE_RULES = [
               r"|business operations intern|service platform|digital solutions"
               r"|sales manager|head of sales|business development|transcript|task creator"
               r"|data protection|supply planner|compensation analyst"),
-    ("data_scientist", r"data scien|scientist|machine learning|\bml engineer|データサイエンティスト|機械学習"),
+    # ML / AI engineering roles are grouped with data science ("Data Scientist / ML" on the dashboard).
+    # "Data & AI Engineer" is excluded here so it stays a data engineer role.
+    ("data_scientist", r"data scien|scientist|machine learning|\bml engineer|mlops|\bml ops"
+                       r"|(?<!& )(?<!and )(?<!data )\bai engineer|\bai/ml\b|\bml/ai\b|\bllm engineer|\bgenai engineer"
+                       r"|artificial intelligence engineer|データサイエンティスト|機械学習"),
     ("analytics_engineer", r"analytics engineer|analytical engineer|analytics engineering|アナリティクスエンジニア"),
     ("data_engineer", r"data engineer|data engineering|\betl\b|data platform|data warehouse|\bedw\b"
-                      r"|big data|databricks|informatica|snowflake|data architecture|data ingestion"
-                      r"|data pipeline|data factory|data (?:&|and) ai engineer|data devops|データエンジニア|データ基盤"),
+                      r"|big data|databricks|informatica|snowflake|data architect|data ingestion"
+                      r"|data pipeline|data factory|data (?:(?:&|and) )?ai engineer|data devops|データエンジニア|データ基盤"),
     ("bi", r"business intelligence|\bbi\b|power bi|dashboard|\bsac\b"),
-    ("data_analyst", r"data analy|analyst|analytics manager|データアナリスト|データ分析|アナリスト"),
+    ("data_analyst", r"data analy|analyst|analytics manager|data governance|data steward|data quality"
+                     r"|データアナリスト|データ分析|アナリスト"),
 ]
 ROLE_RULES = [(name, re.compile(pat, re.I | re.A)) for name, pat in ROLE_RULES]
 RELEVANT_ROLES = {"data_engineer", "analytics_engineer", "bi", "data_analyst", "data_scientist"}

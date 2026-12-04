@@ -41,6 +41,11 @@ QUERIES = [
     "data analyst in Malaysia",
     "BI developer in Malaysia",
     "data scientist in Malaysia",
+    # Dec 2026: ML / AI engineering and data architecture (uses spare monthly quota)
+    "machine learning engineer in Malaysia",
+    "AI engineer in Malaysia",
+    "data architect in Malaysia",
+    "MLOps engineer in Malaysia",
 ]
 BASE_PARAMS = {"country": "my", "language": "en", "date_posted": "week", "num_pages": 1}
 # Paging stops early when: no cursor, a page has < PAGE_SIZE jobs (last page),

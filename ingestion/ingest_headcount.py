@@ -38,7 +38,10 @@ KEY_FILE = Path(os.getenv("HEADCOUNTLABS_KEY_FILE",
 # Same role families as the JSearch queries. Broad on purpose: transform_jobs.py
 # removes the noise (data centre, fab roles, ...).
 TITLE_QUERY = ('(data AND (engineer:* | analyst:* | scien:*)) | (analytics AND engineer:*)'
-               ' | "business intelligence" | bi | etl | "data platform" | "big data" | databricks')
+               ' | "business intelligence" | bi | etl | "data platform" | "big data" | databricks'
+               # Dec 2026: ML / AI engineering, data architecture and data governance roles
+               ' | "machine learning" | mlops | "ml engineer" | (ai AND engineer:*)'
+               ' | (data AND architect:*) | (data AND (governance | steward:*))')
 # Local-language titles, OR-ed onto TITLE_QUERY for that country.
 # Many Japanese ads use katakana titles, so English terms alone would miss them.
 EXTRA_TITLE_TERMS = {
