@@ -402,78 +402,83 @@ def years_by(df, group):
 
 with tab_req:
     full = jobs[jobs["is_summary"] == 0]
-    roles_r = ["all"] + [f for f in ROLE_LABELS if f != "all" and f in set(full["role_family"])]
-    role_r = st.radio("Role ", roles_r, format_func=ROLE_LABELS.get, horizontal=True, key="req_role")
-    sub = full if role_r == "all" else full[full["role_family"] == role_r]
-    yrs = sub["min_years_exp"].dropna()
-    edu = sub[sub["min_degree"] != ""]
-    st.caption(f"From {len(sub)} full job ads ({ROLE_LABELS[role_r]}). Read from the ad text: years = the lowest number "
-               "the ad asks for (\"3-5 years\" counts as 3, \"fresh graduates welcome\" as 0); degree = the lowest level "
-               "mentioned (\"Bachelor's or Master's\" counts as Bachelor, with Master's preferred).")
-    cards([
-        {"label": "State years of experience", "value": f"{100 * len(yrs) / max(len(sub), 1):.0f}%",
-         "sub": f"{len(yrs)} of {len(sub)} full ads"},
-        {"label": "Typical ask", "value": f"{yrs.median():.0f} yrs" if len(yrs) else "-",
-         "sub": f"middle half: {yrs.quantile(.25):.0f} to {yrs.quantile(.75):.0f} yrs" if len(yrs) else ""},
-        {"label": "Bachelor's is the minimum", "value": f"{100 * (edu['min_degree'] == 'Bachelor').mean():.0f}%" if len(edu) else "-",
-         "sub": f"of {len(edu)} ads that state a degree"},
-        {"label": "Master's preferred", "value": f"{100 * (pd.to_numeric(edu['master_preferred'], errors='coerce') == 1).mean():.0f}%" if len(edu) else "-",
-         "sub": "\"Bachelor's or Master's\" style asks"},
-    ], "kpi")
-    st.write("")
+    has_req = not (full["min_years_exp"].isna().all() and (full["min_degree"] == "").all())
+    if not has_req:
+        st.info("Requirements data (years of experience, degree) arrives with the next pipeline run. "
+                "Run the pipeline and publish, or trigger the weekly GitHub Action.")
+    else:
+        roles_r = ["all"] + [f for f in ROLE_LABELS if f != "all" and f in set(full["role_family"])]
+        role_r = st.radio("Role ", roles_r, format_func=ROLE_LABELS.get, horizontal=True, key="req_role")
+        sub = full if role_r == "all" else full[full["role_family"] == role_r]
+        yrs = sub["min_years_exp"].dropna()
+        edu = sub[sub["min_degree"] != ""]
+        st.caption(f"From {len(sub)} full job ads ({ROLE_LABELS[role_r]}). Read from the ad text: years = the lowest number "
+                   "the ad asks for (\"3-5 years\" counts as 3, \"fresh graduates welcome\" as 0); degree = the lowest level "
+                   "mentioned (\"Bachelor's or Master's\" counts as Bachelor, with Master's preferred).")
+        cards([
+            {"label": "State years of experience", "value": f"{100 * len(yrs) / max(len(sub), 1):.0f}%",
+             "sub": f"{len(yrs)} of {len(sub)} full ads"},
+            {"label": "Typical ask", "value": f"{yrs.median():.0f} yrs" if len(yrs) else "-",
+             "sub": f"middle half: {yrs.quantile(.25):.0f} to {yrs.quantile(.75):.0f} yrs" if len(yrs) else ""},
+            {"label": "Bachelor's is the minimum", "value": f"{100 * (edu['min_degree'] == 'Bachelor').mean():.0f}%" if len(edu) else "-",
+             "sub": f"of {len(edu)} ads that state a degree"},
+            {"label": "Master's preferred", "value": f"{100 * (pd.to_numeric(edu['master_preferred'], errors='coerce') == 1).mean():.0f}%" if len(edu) else "-",
+             "sub": "\"Bachelor's or Master's\" style asks"},
+        ], "kpi")
+        st.write("")
 
-    left, right = st.columns(2)
-    with left:
-        st.subheader("Years of experience asked")
-        buckets = pd.cut(yrs, bins=[-1, 1, 3, 5, 9, 99], labels=["0-1 yrs", "2-3 yrs", "4-5 yrs", "6-9 yrs", "10+ yrs"])
-        bdf = buckets.value_counts().reindex(["0-1 yrs", "2-3 yrs", "4-5 yrs", "6-9 yrs", "10+ yrs"]).fillna(0)
-        bdf = bdf.rename_axis("bucket").reset_index(name="ads")
-        bdf["_label"] = bdf["ads"].astype(int).astype(str)
-        b = alt.Chart(bdf).encode(
-            y=alt.Y("bucket:N", sort=list(bdf["bucket"]), title=None),
-            x=alt.X("ads:Q", title="Full ads", axis=alt.Axis(grid=False, tickCount=5),
-                    scale=alt.Scale(domain=[0, max(float(bdf["ads"].max()), 1) * 1.15], nice=False)),
-            tooltip=["bucket", "ads"])
-        show((b.mark_bar(color=BLUE, cornerRadiusEnd=4, size=14) + b.mark_text(align="left", dx=4).encode(text="_label:N"))
-             .properties(height=alt.Step(26)))
-    with right:
-        st.subheader("Minimum degree")
-        levels = ["Diploma", "Bachelor", "Master", "PhD"]
-        ddf = edu["min_degree"].value_counts().reindex(levels).fillna(0).rename_axis("degree").reset_index(name="ads")
-        ddf["pct"] = 100 * ddf["ads"] / max(len(edu), 1)
-        ddf["_label"] = ddf.apply(lambda r: f"{r['pct']:.0f}%  ({int(r['ads'])})", axis=1)
-        d = alt.Chart(ddf).encode(
-            y=alt.Y("degree:N", sort=levels, title=None),
-            x=alt.X("pct:Q", title="% of ads that state a degree", axis=alt.Axis(grid=False, tickCount=5),
-                    scale=alt.Scale(domain=[0, 115], nice=False)),
-            tooltip=["degree", "ads", alt.Tooltip("pct:Q", format=".0f")])
-        show((d.mark_bar(color=BLUE, cornerRadiusEnd=4, size=14) + d.mark_text(align="left", dx=4).encode(text="_label:N"))
-             .properties(height=alt.Step(26)))
-        st.caption(f"{len(sub) - len(edu)} of {len(sub)} full ads don't state a degree.")
+        left, right = st.columns(2)
+        with left:
+            st.subheader("Years of experience asked")
+            buckets = pd.cut(yrs, bins=[-1, 1, 3, 5, 9, 99], labels=["0-1 yrs", "2-3 yrs", "4-5 yrs", "6-9 yrs", "10+ yrs"])
+            bdf = buckets.value_counts().reindex(["0-1 yrs", "2-3 yrs", "4-5 yrs", "6-9 yrs", "10+ yrs"]).fillna(0)
+            bdf = bdf.rename_axis("bucket").reset_index(name="ads")
+            bdf["_label"] = bdf["ads"].astype(int).astype(str)
+            b = alt.Chart(bdf).encode(
+                y=alt.Y("bucket:N", sort=list(bdf["bucket"]), title=None),
+                x=alt.X("ads:Q", title="Full ads", axis=alt.Axis(grid=False, tickCount=5),
+                        scale=alt.Scale(domain=[0, max(float(bdf["ads"].max()), 1) * 1.15], nice=False)),
+                tooltip=["bucket", "ads"])
+            show((b.mark_bar(color=BLUE, cornerRadiusEnd=4, size=14) + b.mark_text(align="left", dx=4).encode(text="_label:N"))
+                 .properties(height=alt.Step(26)))
+        with right:
+            st.subheader("Minimum degree")
+            levels = ["Diploma", "Bachelor", "Master", "PhD"]
+            ddf = edu["min_degree"].value_counts().reindex(levels).fillna(0).rename_axis("degree").reset_index(name="ads")
+            ddf["pct"] = 100 * ddf["ads"] / max(len(edu), 1)
+            ddf["_label"] = ddf.apply(lambda r: f"{r['pct']:.0f}%  ({int(r['ads'])})", axis=1)
+            d = alt.Chart(ddf).encode(
+                y=alt.Y("degree:N", sort=levels, title=None),
+                x=alt.X("pct:Q", title="% of ads that state a degree", axis=alt.Axis(grid=False, tickCount=5),
+                        scale=alt.Scale(domain=[0, 115], nice=False)),
+                tooltip=["degree", "ads", alt.Tooltip("pct:Q", format=".0f")])
+            show((d.mark_bar(color=BLUE, cornerRadiusEnd=4, size=14) + d.mark_text(align="left", dx=4).encode(text="_label:N"))
+                 .properties(height=alt.Step(26)))
+            st.caption(f"{len(sub) - len(edu)} of {len(sub)} full ads don't state a degree.")
 
-    left, right = st.columns(2)
-    with left:
-        st.subheader("Typical years by role")
-        by_r = years_by(full.assign(role=full["role_family"].map(ROLE_LABELS)), "role")
-        if len(by_r):
-            show(range_plot(by_r, "role", list(by_r.sort_values("median", ascending=False)["role"]), by_role=True))
-            st.caption("Dot = median, line = middle half of ads. Roles with fewer than 5 ads stating years are hidden.")
-    with right:
-        st.subheader("Typical years by level")
-        by_l = years_by(sub, "seniority")
-        if len(by_l):
-            show(range_plot(by_l, "seniority", [lv for lv in SENIORITY_ORDER if lv in set(by_l["seniority"])]))
-            st.caption(f"{ROLE_LABELS[role_r]}. Levels with fewer than 5 ads stating years are hidden.")
+        left, right = st.columns(2)
+        with left:
+            st.subheader("Typical years by role")
+            by_r = years_by(full.assign(role=full["role_family"].map(ROLE_LABELS)), "role")
+            if len(by_r):
+                show(range_plot(by_r, "role", list(by_r.sort_values("median", ascending=False)["role"]), by_role=True))
+                st.caption("Dot = median, line = middle half of ads. Roles with fewer than 5 ads stating years are hidden.")
+        with right:
+            st.subheader("Typical years by level")
+            by_l = years_by(sub, "seniority")
+            if len(by_l):
+                show(range_plot(by_l, "seniority", [lv for lv in SENIORITY_ORDER if lv in set(by_l["seniority"])]))
+                st.caption(f"{ROLE_LABELS[role_r]}. Levels with fewer than 5 ads stating years are hidden.")
 
-    st.subheader("Degree fields asked for")
-    fields = edu["degree_fields"].str.split(";").explode()
-    fields = fields[fields.astype(bool)]
-    if len(fields):
-        fdf = fields.value_counts().rename_axis("field").reset_index(name="ads")
-        fdf["pct"] = 100 * fdf["ads"] / max(len(edu), 1)
-        show(bar_h(fdf, "pct", "field", "% of ads that state a degree", suffix="%",
-                   tooltip=["field", "ads", alt.Tooltip("pct:Q", format=".0f")]))
-        st.caption("An ad can list several fields (\"Computer Science, Statistics or related\"), so shares add up to more than 100%.")
+        st.subheader("Degree fields asked for")
+        fields = edu["degree_fields"].str.split(";").explode()
+        fields = fields[fields.astype(bool)]
+        if len(fields):
+            fdf = fields.value_counts().rename_axis("field").reset_index(name="ads")
+            fdf["pct"] = 100 * fdf["ads"] / max(len(edu), 1)
+            show(bar_h(fdf, "pct", "field", "% of ads that state a degree", suffix="%",
+                       tooltip=["field", "ads", alt.Tooltip("pct:Q", format=".0f")]))
+            st.caption("An ad can list several fields (\"Computer Science, Statistics or related\"), so shares add up to more than 100%.")
 
 # ---------- rising skills ----------
 with tab_trend:
