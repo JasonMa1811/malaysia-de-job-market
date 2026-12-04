@@ -30,7 +30,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Weekly pipeline: ingest, transform, publish")
     ap.add_argument("--skip-jsearch", action="store_true", help="skip JSearch (200 requests/month quota)")
     ap.add_argument("--jsearch-date-posted", default="week", choices=["today", "3days", "week", "month", "all"])
-    ap.add_argument("--jsearch-max-calls", default="25", help="hard cap per run (default: %(default)s)")
+    ap.add_argument("--jsearch-max-calls", default="30", help="hard cap per run (default: %(default)s)")
     ap.add_argument("--headcount-max-records", default="1500")
     ap.add_argument("--trend-date-field", default="job_posted_at_utc", choices=["job_posted_at_utc", "first_seen_at"])
     args = ap.parse_args(argv)

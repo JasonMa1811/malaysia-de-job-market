@@ -16,11 +16,13 @@ SEQ = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]   # one-hue magnit
 ROLE_LABELS = {
     "all": "All data roles", "data_engineer": "Data Engineer", "analytics_engineer": "Analytics Engineer",
     "data_analyst": "Data Analyst", "bi": "BI", "data_scientist": "Data Scientist / ML",
+    "data_leadership": "Data Leadership",
 }
 COUNTRY_NAMES = {"my": "Malaysia", "jp": "Japan", "sg": "Singapore"}
 # one fixed colour per role, used on every tab (categorical slots 1-5, validated; roles are always labelled)
 ROLE_COLORS = {"Data Engineer": "#257de0", "Analytics Engineer": "#f47230", "Data Analyst": "#00b894",
-               "BI": "#f2a600", "Data Scientist / ML": "#ee7fac"}
+               "BI": "#f2a600", "Data Scientist / ML": "#ee7fac", "Data Leadership": "#008a17"}
+SENIORITY_ORDER = ["Intern/Junior", "Mid", "Senior", "Lead/Principal", "Manager/Head"]
 ROLE_SCALE = alt.Scale(domain=list(ROLE_COLORS), range=list(ROLE_COLORS.values()))
 
 INK, INK_SOFT = "#191919", "#3d3d3d"     # text inks: dark enough to read, never the series color
@@ -85,8 +87,19 @@ def load(cc):
         jobs["job_state"] = jobs["job_state"].fillna("Not stated").replace(
             {"Federal Territory of Kuala Lumpur": "Kuala Lumpur"})
         jobs["posted"] = pd.to_datetime(jobs["job_posted_at_utc"], errors="coerce", utc=True).dt.date
+        if "seniority" not in jobs:
+            jobs["seniority"] = "Mid"
+        jobs["seniority"] = jobs["seniority"].fillna("Mid")
+        for col, default in [("min_years_exp", None), ("min_degree", ""), ("master_preferred", 0),
+                             ("degree_fields", ""), ("is_manufacturing", 0)]:
+            if col not in jobs:
+                jobs[col] = default
+        jobs["min_years_exp"] = pd.to_numeric(jobs["min_years_exp"], errors="coerce")
+        jobs["min_degree"] = jobs["min_degree"].fillna("")
+        jobs["degree_fields"] = jobs["degree_fields"].fillna("")
     meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").exists() else {}
-    return jobs, read("skill_summary.csv"), read("skill_trend.csv"), read("new_terms.csv"), meta
+    return (jobs, read("skill_summary.csv"), read("skill_trend.csv"), read("new_terms.csv"), meta,
+            read("skill_by_seniority.csv"))
 
 
 def bar_h(df, value, label, value_title, fmt=".0f", suffix="", tooltip=None, by_role=False):
@@ -118,7 +131,7 @@ if len(countries) > 1:   # country picker only once a second country is publishe
                           index=countries.index("my") if "my" in countries else 0)
 else:
     cc = countries[0]
-jobs, summary, trend, new_terms, meta = load(cc)
+jobs, summary, trend, new_terms, meta, by_level = load(cc)
 country = COUNTRY_NAMES.get(cc, cc.upper())
 
 st.markdown(f"""<div class="hero">
@@ -159,8 +172,9 @@ def insights():
     return out
 
 
-tab_over, tab_me, tab_skills, tab_trend, tab_jobs, tab_pay, tab_about = st.tabs(
-    ["Overview", "Check my skills", "Skills by role", "Rising skills", "Job explorer", "Salary", "About the data"])
+tab_over, tab_me, tab_skills, tab_req, tab_trend, tab_jobs, tab_pay, tab_about = st.tabs(
+    ["Overview", "Check my skills", "Skills by role", "Requirements", "Rising skills", "Job explorer", "Salary",
+     "About the data"])
 
 # ---------- overview ----------
 with tab_over:
@@ -236,21 +250,33 @@ with tab_me:
             if len(have):
                 st.caption("You already have: " + ", ".join(have["skill"]))
 
-        st.markdown(f"**{target} jobs that fit you best**")
+        h1, h2, h3 = st.columns([2, 2, 1])
+        h1.markdown(f"**{target} jobs that fit you best**")
+        levels_me = h2.multiselect("Your level", SENIORITY_ORDER, placeholder="Any level", key="me_level")
+        my_years = h3.number_input("Your years of experience", min_value=0, max_value=40, value=None, step=1,
+                                   placeholder="Any", key="me_years")
         pool = jobs[(jobs["role_family"] == fam) & (jobs["is_summary"] == 0)].copy()
+        if levels_me:
+            pool = pool[pool["seniority"].isin(levels_me)]
+        if my_years is not None:   # keep ads asking for no more than you have, plus ads that don't say
+            pool = pool[pool["min_years_exp"].isna() | (pool["min_years_exp"] <= my_years)]
         pool["skill_set"] = pool["skills"].str.split(";").apply(lambda xs: {x for x in xs if x})
         pool = pool[pool["skill_set"].apply(len) >= 3]
         pool["You have"] = pool["skill_set"].apply(lambda xs: ", ".join(sorted(xs & set(mine))))
         pool["Missing"] = pool["skill_set"].apply(lambda xs: ", ".join(sorted(xs - set(mine))))
         pool["Match"] = pool["skill_set"].apply(lambda xs: 100 * len(xs & set(mine)) / len(xs))
         pool = pool.sort_values(["Match", "posted"], ascending=False).head(25)
-        st.dataframe(pool[["Match", "job_title", "employer_name", "job_state", "You have", "Missing", "job_apply_link"]],
+        st.dataframe(pool[["Match", "job_title", "employer_name", "seniority", "min_years_exp", "job_state",
+                           "You have", "Missing", "job_apply_link"]],
                      hide_index=True, width="stretch",
                      column_config={"Match": st.column_config.ProgressColumn("Match", format="%.0f%%", min_value=0, max_value=100),
                                     "job_title": "Title", "employer_name": "Employer", "job_state": "State",
+                                    "seniority": "Level",
+                                    "min_years_exp": st.column_config.NumberColumn("Yrs asked", format="%d"),
                                     "Missing": st.column_config.TextColumn("Missing", width="medium"),
                                     "job_apply_link": st.column_config.LinkColumn("Link", display_text="Open")})
-        st.caption("Match per job = share of the skills that ad mentions which you have. Full ads with 3+ skills only.")
+        st.caption("Match per job = share of the skills that ad mentions which you have. Full ads with 3+ skills only. "
+                   "Yrs asked = the lowest years of experience the ad mentions; blank = not stated.")
 
 # ---------- skills by role ----------
 with tab_skills:
@@ -323,6 +349,132 @@ with tab_skills:
         show((rule + dots).properties(height=alt.Step(24)))
         st.caption(f"Top: skills that lean {ra}. Bottom: skills that lean {rb}.")
 
+    if not by_level.empty:
+        st.subheader("Skills by seniority")
+        n_at = by_level.groupby("seniority")["full_ads_at_level"].max()
+        levels_here = [lv for lv in SENIORITY_ORDER if lv in n_at.index]
+        st.caption("Top 15 skills overall, % of full ads at each level (all data roles). Level comes from the job "
+                   "title. " + ", ".join(f"{lv}: {int(n_at[lv])} ads" for lv in levels_here) + ".")
+        top_l = summary[summary["role_family"] == "all"].nlargest(15, "pct_full_ads")["skill"]
+        # full grid, so a skill no ad mentions at a level shows 0 instead of a blank cell
+        grid = pd.MultiIndex.from_product([levels_here, list(top_l)], names=["seniority", "skill"]).to_frame(index=False)
+        lv = grid.merge(by_level[["seniority", "skill", "pct_full_ads"]], how="left").fillna({"pct_full_ads": 0})
+        lv["full_ads_at_level"] = lv["seniority"].map(n_at)
+        lv["level"] = lv["seniority"].map(lambda x: f"{x} ({int(n_at[x])})")
+        col_order = [f"{x} ({int(n_at[x])})" for x in levels_here]
+        base = alt.Chart(lv).encode(
+            x=alt.X("level:N", title=None, sort=col_order, axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("skill:N", title=None, sort=list(top_l)))
+        cells = base.mark_rect(cornerRadius=2, stroke="white", strokeWidth=2).encode(
+            color=alt.Color("pct_full_ads:Q", title="% of ads", scale=alt.Scale(range=SEQ, domain=[0, 100])),
+            tooltip=["skill", "seniority", alt.Tooltip("pct_full_ads:Q", title="% of full ads"),
+                     alt.Tooltip("full_ads_at_level:Q", title="full ads at level")])
+        labels = base.mark_text(fontSize=11).encode(
+            text=alt.Text("pct_full_ads:Q", format=".0f"),
+            color=alt.condition(alt.datum.pct_full_ads > 45, alt.value("#ffffff"), alt.value("#191919")))
+        show((cells + labels).properties(height=alt.Step(26)))
+        if n_at.min() < 30:
+            st.caption("Levels with fewer than 30 ads are rough: one ad moves a share by several points.")
+
+# ---------- requirements ----------
+def range_plot(df, group, order, by_role=False):
+    """Middle half (25th-75th percentile) as a line, median as a dot: years asked per group."""
+    base = alt.Chart(df).encode(y=alt.Y(f"{group}:N", sort=order, title=None, axis=alt.Axis(labelLimit=200)))
+    rule = base.mark_rule(strokeWidth=3, color="#9dc8f7").encode(
+        x=alt.X("p25:Q", title="Years of experience asked", scale=alt.Scale(domain=[0, 10]),
+                axis=alt.Axis(tickCount=10, grid=False)), x2="p75:Q")
+    color = (alt.Color(f"{group}:N", scale=ROLE_SCALE, legend=None) if by_role else alt.value(BLUE))
+    tip = [f"{group}:N", alt.Tooltip("median:Q", title="median yrs"), alt.Tooltip("p25:Q", title="25th pct"),
+           alt.Tooltip("p75:Q", title="75th pct"), alt.Tooltip("n:Q", title="ads stating years")]
+    dot = base.mark_circle(size=140, opacity=1, stroke="white", strokeWidth=2).encode(x="median:Q", color=color,
+                                                                                      tooltip=tip)
+    text = base.mark_text(align="left", dx=10).encode(x="p75:Q", text=alt.Text("label:N"))   # right of the line
+    return (rule + dot + text).properties(height=alt.Step(30))
+
+
+def years_by(df, group):
+    g = df.dropna(subset=["min_years_exp"]).groupby(group)["min_years_exp"]
+    out = pd.DataFrame({"median": g.median(), "p25": g.quantile(0.25), "p75": g.quantile(0.75), "n": g.size()})
+    out = out[out["n"] >= 5].reset_index()
+    out["label"] = [f"{m:g} yrs  (n={int(n)})" for m, n in zip(out["median"], out["n"])]   # 4.5 stays 4.5
+    return out
+
+
+with tab_req:
+    full = jobs[jobs["is_summary"] == 0]
+    roles_r = ["all"] + [f for f in ROLE_LABELS if f != "all" and f in set(full["role_family"])]
+    role_r = st.radio("Role ", roles_r, format_func=ROLE_LABELS.get, horizontal=True, key="req_role")
+    sub = full if role_r == "all" else full[full["role_family"] == role_r]
+    yrs = sub["min_years_exp"].dropna()
+    edu = sub[sub["min_degree"] != ""]
+    st.caption(f"From {len(sub)} full job ads ({ROLE_LABELS[role_r]}). Read from the ad text: years = the lowest number "
+               "the ad asks for (\"3-5 years\" counts as 3, \"fresh graduates welcome\" as 0); degree = the lowest level "
+               "mentioned (\"Bachelor's or Master's\" counts as Bachelor, with Master's preferred).")
+    cards([
+        {"label": "State years of experience", "value": f"{100 * len(yrs) / max(len(sub), 1):.0f}%",
+         "sub": f"{len(yrs)} of {len(sub)} full ads"},
+        {"label": "Typical ask", "value": f"{yrs.median():.0f} yrs" if len(yrs) else "-",
+         "sub": f"middle half: {yrs.quantile(.25):.0f} to {yrs.quantile(.75):.0f} yrs" if len(yrs) else ""},
+        {"label": "Bachelor's is the minimum", "value": f"{100 * (edu['min_degree'] == 'Bachelor').mean():.0f}%" if len(edu) else "-",
+         "sub": f"of {len(edu)} ads that state a degree"},
+        {"label": "Master's preferred", "value": f"{100 * (pd.to_numeric(edu['master_preferred'], errors='coerce') == 1).mean():.0f}%" if len(edu) else "-",
+         "sub": "\"Bachelor's or Master's\" style asks"},
+    ], "kpi")
+    st.write("")
+
+    left, right = st.columns(2)
+    with left:
+        st.subheader("Years of experience asked")
+        buckets = pd.cut(yrs, bins=[-1, 1, 3, 5, 9, 99], labels=["0-1 yrs", "2-3 yrs", "4-5 yrs", "6-9 yrs", "10+ yrs"])
+        bdf = buckets.value_counts().reindex(["0-1 yrs", "2-3 yrs", "4-5 yrs", "6-9 yrs", "10+ yrs"]).fillna(0)
+        bdf = bdf.rename_axis("bucket").reset_index(name="ads")
+        bdf["_label"] = bdf["ads"].astype(int).astype(str)
+        b = alt.Chart(bdf).encode(
+            y=alt.Y("bucket:N", sort=list(bdf["bucket"]), title=None),
+            x=alt.X("ads:Q", title="Full ads", axis=alt.Axis(grid=False, tickCount=5),
+                    scale=alt.Scale(domain=[0, max(float(bdf["ads"].max()), 1) * 1.15], nice=False)),
+            tooltip=["bucket", "ads"])
+        show((b.mark_bar(color=BLUE, cornerRadiusEnd=4, size=14) + b.mark_text(align="left", dx=4).encode(text="_label:N"))
+             .properties(height=alt.Step(26)))
+    with right:
+        st.subheader("Minimum degree")
+        levels = ["Diploma", "Bachelor", "Master", "PhD"]
+        ddf = edu["min_degree"].value_counts().reindex(levels).fillna(0).rename_axis("degree").reset_index(name="ads")
+        ddf["pct"] = 100 * ddf["ads"] / max(len(edu), 1)
+        ddf["_label"] = ddf.apply(lambda r: f"{r['pct']:.0f}%  ({int(r['ads'])})", axis=1)
+        d = alt.Chart(ddf).encode(
+            y=alt.Y("degree:N", sort=levels, title=None),
+            x=alt.X("pct:Q", title="% of ads that state a degree", axis=alt.Axis(grid=False, tickCount=5),
+                    scale=alt.Scale(domain=[0, 115], nice=False)),
+            tooltip=["degree", "ads", alt.Tooltip("pct:Q", format=".0f")])
+        show((d.mark_bar(color=BLUE, cornerRadiusEnd=4, size=14) + d.mark_text(align="left", dx=4).encode(text="_label:N"))
+             .properties(height=alt.Step(26)))
+        st.caption(f"{len(sub) - len(edu)} of {len(sub)} full ads don't state a degree.")
+
+    left, right = st.columns(2)
+    with left:
+        st.subheader("Typical years by role")
+        by_r = years_by(full.assign(role=full["role_family"].map(ROLE_LABELS)), "role")
+        if len(by_r):
+            show(range_plot(by_r, "role", list(by_r.sort_values("median", ascending=False)["role"]), by_role=True))
+            st.caption("Dot = median, line = middle half of ads. Roles with fewer than 5 ads stating years are hidden.")
+    with right:
+        st.subheader("Typical years by level")
+        by_l = years_by(sub, "seniority")
+        if len(by_l):
+            show(range_plot(by_l, "seniority", [lv for lv in SENIORITY_ORDER if lv in set(by_l["seniority"])]))
+            st.caption(f"{ROLE_LABELS[role_r]}. Levels with fewer than 5 ads stating years are hidden.")
+
+    st.subheader("Degree fields asked for")
+    fields = edu["degree_fields"].str.split(";").explode()
+    fields = fields[fields.astype(bool)]
+    if len(fields):
+        fdf = fields.value_counts().rename_axis("field").reset_index(name="ads")
+        fdf["pct"] = 100 * fdf["ads"] / max(len(edu), 1)
+        show(bar_h(fdf, "pct", "field", "% of ads that state a degree", suffix="%",
+                   tooltip=["field", "ads", alt.Tooltip("pct:Q", format=".0f")]))
+        st.caption("An ad can list several fields (\"Computer Science, Statistics or related\"), so shares add up to more than 100%.")
+
 # ---------- rising skills ----------
 with tab_trend:
     tcfg = meta.get("trend", {})
@@ -385,9 +537,11 @@ with tab_jobs:
     states_f = f2.multiselect("State", sorted(jobs["job_state"].unique()), placeholder="All states")
     all_skills = sorted({s for row in jobs["skills"] for s in row.split(";") if s})
     skills_f = f3.multiselect("Must mention all of", all_skills, placeholder="Any skills")
-    g1, g2 = st.columns([3, 1])
+    g1, g2, g3 = st.columns([3, 2, 1])
     query = g1.text_input("Search title or employer", placeholder="e.g. databricks, bank, senior")
-    full_only = g2.toggle("Full ads only", value=False)
+    levels_f = g2.multiselect("Level", SENIORITY_ORDER, placeholder="All levels")
+    full_only = g3.toggle("Full ads only", value=False)
+    mfg_only = g3.toggle("Manufacturing / semiconductor", value=False)
 
     view = jobs
     if roles_f:
@@ -400,15 +554,21 @@ with tab_jobs:
         q = query.lower()
         view = view[view["job_title"].str.lower().str.contains(q, regex=False)
                     | view["employer_name"].fillna("").str.lower().str.contains(q, regex=False)]
+    if levels_f:
+        view = view[view["seniority"].isin(levels_f)]
     if full_only:
         view = view[view["is_summary"] == 0]
+    if mfg_only:
+        view = view[view["is_manufacturing"] == 1]
 
     st.caption(f"{len(view)} of {len(jobs)} jobs")
     st.dataframe(
         view.sort_values("posted", ascending=False)[
-            ["job_title", "employer_name", "role", "job_state", "posted", "job_apply_link", "skills"]],
+            ["job_title", "employer_name", "role", "seniority", "min_years_exp", "job_state", "posted",
+             "job_apply_link", "skills"]],
         hide_index=True, width="stretch", height=560,
-        column_config={"job_title": "Title", "employer_name": "Employer", "role": "Role",
+        column_config={"job_title": "Title", "employer_name": "Employer", "role": "Role", "seniority": "Level",
+                       "min_years_exp": st.column_config.NumberColumn("Yrs", format="%d"),
                        "job_state": "State", "posted": "Posted",
                        "skills": st.column_config.TextColumn("Skills", width="large"),
                        "job_apply_link": st.column_config.LinkColumn("Link", display_text="Open")})

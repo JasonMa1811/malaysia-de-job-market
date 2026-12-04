@@ -65,7 +65,8 @@ description (catches employer-name variants such as "EY" / "Ernst & Young"). 833
 
 **Role classification.** Ordered title rules: noise (data centre, field engineering, training courses) first,
 then data scientist / ML (including ML, MLOps and AI engineers), analytics engineer, data engineer (including
-data architects), BI, data analyst (including data governance and stewardship). Japanese titles are supported for
+data architects), BI, data analyst (including data governance and stewardship), and data leadership for generic titles such as
+"Head of Data" or "Data Lead". Each job also gets a seniority level from its title. Japanese titles are supported for
 multi-country runs. A manual sample check found about 93% precision.
 
 **Skill shares.** About 60 skills matched with regex on **full ads only**: aggregator summaries rarely list
@@ -77,6 +78,11 @@ tools, so including them would understate every skill. Shares are recomputed by 
 - older ads that are still open skew toward hard-to-fill roles; once weekly history exists, trends switch to the
   date each job was first seen (`--date-field first_seen_at`).
 
+**Requirements.** Read from full ads with regex: years of experience = the lowest number asked ("3-5 years" counts
+as 3, "fresh graduates welcome" as 0); degree = the lowest level in the education sentence ("Bachelor's or Master's"
+counts as Bachelor with Master's preferred); degree fields only from that sentence, so "experience in data analytics"
+is not read as a degree. "Degree of accuracy" and "master data" are excluded.
+
 **New terms.** Tool-like words in recent ads that the skill dictionary doesn't know yet, seen at 3+ employers.
 Reviewed by hand each week: real tools are added as skills (this is how Copilot, FastAPI, MDM and others were added),
 the rest go to an ignore list.
@@ -86,10 +92,14 @@ the rest go to an ignore list.
 ## Dashboard
 
 - **Overview**: KPIs, auto-generated key findings, jobs by role, state and employer
-- **Check my skills**: pick your skills, get a match score per role, the top skills to learn next, and the jobs that fit you best
-- **Skills by role**: top skills per role, a role-by-skill heatmap, and a two-role comparison
+- **Check my skills**: pick your skills, get a match score per role, the top skills to learn next, and the jobs that fit
+  you best (filter by your level and years of experience)
+- **Requirements**: years of experience asked (by role and by level), minimum degree, Master's-preferred share,
+  and the degree fields employers list
+- **Skills by role**: top skills per role, a role-by-skill heatmap, a two-role comparison, and skills by seniority
+  (Intern/Junior to Manager/Head, from the job title)
 - **Rising skills**: recent vs older ads, with significance marking
-- **Job explorer**: filter by role, state, required skills or keyword, with apply links
+- **Job explorer**: filter by role, level, state, required skills, keyword or manufacturing/semiconductor, with apply links
 - **Salary**: the few ads that state pay, as monthly MYR ranges
 
 ---

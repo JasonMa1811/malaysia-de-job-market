@@ -27,10 +27,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skill_trends  # noqa: E402
 
-FAMILIES = ["data_engineer", "analytics_engineer", "data_analyst", "bi", "data_scientist"]
-JOB_COLUMNS = ["job_uid", "job_title", "employer_name", "role_family", "is_summary", "all_sources",
+FAMILIES = ["data_engineer", "analytics_engineer", "data_analyst", "bi", "data_scientist", "data_leadership"]
+JOB_COLUMNS = ["job_uid", "job_title", "employer_name", "role_family", "seniority", "is_summary", "all_sources",
                "job_state", "job_city", "job_employment_type", "job_posted_at_utc", "first_seen_at",
                "salary_min_month", "salary_max_month", "salary_type", "skills", "n_skills",
+               "min_years_exp", "min_degree", "master_preferred", "degree_fields", "is_manufacturing",
                "job_apply_link"]
 
 
@@ -79,6 +80,9 @@ def main(argv=None):
 
     summary = read_csv(src / "skill_summary.csv")
     write_csv(out / "skill_summary.csv", summary, list(summary[0]))
+    if (src / "skill_by_seniority.csv").exists():
+        levels = read_csv(src / "skill_by_seniority.csv")
+        write_csv(out / "skill_by_seniority.csv", levels, list(levels[0]))
 
     trend_rows, cohorts, new_terms = [], {}, []
     for fam in [None] + FAMILIES:

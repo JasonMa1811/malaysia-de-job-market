@@ -17,7 +17,7 @@ import argparse
 import csv
 import hashlib
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 # ---------- role classification (by title, first match wins) ----------
@@ -34,7 +34,7 @@ ROLE_RULES = [
               r"|team manager|engineering support|engineering data|data services|database"
               r"|business operations intern|service platform|digital solutions"
               r"|sales manager|head of sales|business development|transcript|task creator"
-              r"|data protection|supply planner|compensation analyst"),
+              r"|data protection|supply planner|compensation analyst|clinical data manag|data entry"),
     # ML / AI engineering roles are grouped with data science ("Data Scientist / ML" on the dashboard).
     # "Data & AI Engineer" is excluded here so it stays a data engineer role.
     ("data_scientist", r"data scien|scientist|machine learning|\bml engineer|mlops|\bml ops"
@@ -45,11 +45,29 @@ ROLE_RULES = [
                       r"|big data|databricks|informatica|snowflake|data architect|data ingestion"
                       r"|data pipeline|data factory|data (?:(?:&|and) )?ai engineer|data devops|データエンジニア|データ基盤"),
     ("bi", r"business intelligence|\bbi\b|power bi|dashboard|\bsac\b"),
-    ("data_analyst", r"data analy|analyst|analytics manager|data governance|data steward|data quality"
+    ("data_analyst", r"data analy|analyst|analytics manager|data governance|data steward|data quality|master data"
                      r"|データアナリスト|データ分析|アナリスト"),
+    # Generic data leadership titles that name no single function ("Head of Data", "Data Lead").
+    # Function-specific leads ("Data Engineering Lead") are caught by the rules above.
+    ("data_leadership", r"head of (?:data|analytics|ai\b)|\bhead,? data|chief data|\bcdo\b"
+                        r"|director[^|]{0,25}(?:data|analytics)|(?:data|analytics)[^|]{0,25}director"
+                        r"|\bvp[^|]{0,15}(?:data|analytics)|\bdata (?:&|and )?(?:analytics |ai )?lead\b"
+                        r"|\banalytics lead\b|\bdata manager\b|data management lead"),
 ]
 ROLE_RULES = [(name, re.compile(pat, re.I | re.A)) for name, pat in ROLE_RULES]
-RELEVANT_ROLES = {"data_engineer", "analytics_engineer", "bi", "data_analyst", "data_scientist"}
+RELEVANT_ROLES = {"data_engineer", "analytics_engineer", "bi", "data_analyst", "data_scientist", "data_leadership"}
+
+# Seniority from the title, first match wins (so "Senior Manager" is Manager/Head, "Senior Lead" is Lead).
+# Malaysian "Assistant Manager" is usually a senior individual contributor, so it maps to Senior.
+SENIORITY_RULES = [
+    ("Intern/Junior", r"\binterns?\b|internship|\bjunior\b|\bjr\.?\b|graduate|trainee|entry[- ]level|\bfresh"),
+    ("Senior", r"assistant manager|\basst\.? manager"),
+    ("Manager/Head", r"\bhead\b|director|\bchief\b|\bvp\b|vice president|\bmanager\b|\bmgr\b|\bcdo\b"),
+    ("Lead/Principal", r"\blead\b|principal|\bstaff\b|\barchitects?\b"),
+    ("Senior", r"\bsenior\b|\bsr\.?\b|\bsnr\b"),
+]
+SENIORITY_RULES = [(name, re.compile(pat, re.I | re.A)) for name, pat in SENIORITY_RULES]
+SENIORITY_ORDER = ["Intern/Junior", "Mid", "Senior", "Lead/Principal", "Manager/Head"]
 
 # Aggregators send rewritten summaries instead of the full ad
 AGGREGATORS = {"jobleads", "trabajo.org", "jooble", "talent.com", "expertini", "malaysia jobs expertini"}
@@ -60,7 +78,14 @@ SKILLS = {
     # languages
     "SQL": ("language", r"\bsql\b|t-sql"),
     "Python": ("language", r"\bpython\b"),
-    "R": ("language", r"\b(?:python|sql)\s*(?:,|/|and|or)\s*r\b|\br\s*(?:,|/|and|or)\s*(?:python|sql)\b|\br programming\b|\brstudio\b"),
+    "R": ("language", r"\b(?:python|sql|statistics|sas|stata|spss|matlab)\s*(?:,|/|and|or)\s*r\b"
+                      r"|\br\s*(?:,|/|and|or)\s*(?:python|sql)\b|\br programming\b|\brstudio\b"),
+    "JavaScript / TypeScript": ("language", r"\bjavascript\b|\btypescript\b|\bnode\.?js\b"),
+    "C# / .NET": ("language", r"(?<![a-z])c#|(?<![a-z])\.net\b|\bdotnet\b"),
+    # skill phrasing only: "Degree in Statistics" is a degree requirement, not a skill
+    "Statistics": ("concept", r"statistical (?:analysis|model|method|technique|testing|inference)"
+                              r"|hypothesis test|\ba/b test|(?:knowledge|understanding|background) (?:of|in) statistics"
+                              r"|applied statistics|statistics knowledge"),
     "Scala": ("language", r"\bscala\b"),
     "SAS": ("language", r"\bsas\b"),
     "Java": ("language", r"\bjava\b(?!script)"),
@@ -112,7 +137,7 @@ SKILLS = {
     "TensorFlow / PyTorch": ("ml_ai", r"tensorflow|pytorch|keras"),
     "MLflow": ("ml_ai", r"\bmlflow\b"),
     "NLP": ("ml_ai", r"\bnlp\b|natural language processing"),
-    "RPA": ("ml_ai", r"\brpa\b|uipath|power automate|robotic process"),
+    "RPA / Power Platform": ("ml_ai", r"\brpa\b|uipath|power automate|robotic process|power ?apps|power platform"),
     # databases
     "PostgreSQL": ("database", r"postgres"),
     "MySQL": ("database", r"\bmysql\b"),
@@ -205,6 +230,66 @@ def classify(title):
     return "other"
 
 
+def seniority(title):
+    title = DEGREE_NOTE.sub("", title or "")
+    return next((name for name, pattern in SENIORITY_RULES if pattern.search(title)), "Mid")
+
+
+# ---------- requirements: years of experience, degree, industry ----------
+YEARS = re.compile(r"(?<![\d.])(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*(\d{1,2})\s*)?(?:\+\s*)?years?(?:'s|’s)?"
+                   r"\s*(?:of\s+)?(?:[\w/&,-]+\s+){0,5}?(?:experience|exp\b)", re.I)
+FRESH = re.compile(r"fresh graduates?(?: are)? (?:welcome|encouraged|may|are welcome)|no (?:prior )?experience (?:required|needed)",
+                   re.I)
+# an education clause: from a degree word to the end of that bullet / sentence, cut before "experience"
+# "degree of accuracy" and "master data" are not education
+_DEGREE = r"\bdegree\b(?!\s+of\s+(?!(?:science|computer|engineering|information|mathem|statist|business)))"
+_MASTER = r"\bmaster'?s?\b(?!\s*data)"
+EDU_CLAUSE = re.compile(rf"(?:bachelor|{_MASTER}|{_DEGREE}|diploma|ph\.?\s?d|doctorate|postgraduate|undergraduate|\bmba\b|\bb\.?sc|\bm\.?sc)"
+                        r"[^\n•;]{0,220}", re.I)
+DEGREE_LEVELS = [  # lowest first; the lowest level an ad mentions is its minimum
+    ("Diploma", r"\bdiploma\b"),
+    ("Bachelor", rf"bachelor|{_DEGREE}|\bb\.?sc\b|\bbs\b|undergraduate"),
+    ("Master", rf"{_MASTER}|\bm\.?sc\b|\bmba\b|postgraduate"),
+    ("PhD", r"\bph\.?\s?d\b|doctorate"),
+]
+DEGREE_LEVELS = [(n, re.compile(p, re.I)) for n, p in DEGREE_LEVELS]
+DEGREE_FIELDS = {
+    "Computer Science": r"computer science|computing",
+    "IT / Information Systems": r"information technology|information systems|\bict\b|\bit\b(?=\s*(?:,|/|or|and|degree))",
+    "Data Science / Analytics": r"data science|data analytics|business analytics|analytics\b(?=\s*(?:,|/|or|and))",
+    "Statistics": r"statistic",
+    "Mathematics": r"mathemat|\bmaths?\b|actuarial",
+    "Engineering": r"engineering",
+    "Economics": r"econom",
+    "Business / Finance": r"business (?:administration|studies|management)|\bbusiness\b(?=\s*(?:,|/|or\b|and\b))"
+                          r"|finance|accounting|commerce",
+    "Physics / Natural Science": r"physics|natural sciences?|(?<!computer )(?<!data )(?<!information )(?<!actuarial )"
+                                 r"(?<!computing )\bsciences?\b(?=\s*(?:,|/|or\b|and\b|\)))",
+}
+DEGREE_FIELDS = {n: re.compile(p, re.I) for n, p in DEGREE_FIELDS.items()}
+MANUFACTURING = re.compile(r"semiconductor|manufactur|\bwafer|\bfab\b|\bmes\b|manufacturing execution|\boee\b", re.I)
+
+
+def min_years(text):
+    """Lowest years-of-experience number the ad asks for ("3-5 years" -> 3); 0 if fresh grads welcome."""
+    found = [int(a) for a, _ in YEARS.findall(text) if int(a) <= 20]
+    if found:
+        return min(found)
+    return 0 if FRESH.search(text) else None
+
+
+def education(text):
+    """(min_degree, master_preferred, fields) from the education clauses only."""
+    clauses = [re.split(r"experience", m.group(0), maxsplit=1, flags=re.I)[0] for m in EDU_CLAUSE.finditer(text)]
+    joined = " | ".join(clauses)
+    levels = [n for n, p in DEGREE_LEVELS if p.search(joined)]
+    fields = sorted(n for n, p in DEGREE_FIELDS.items() if p.search(joined))
+    if not levels:
+        return "", "0", fields
+    master_pref = "1" if "Master" in levels and levels[0] in ("Diploma", "Bachelor") else "0"
+    return levels[0], master_pref, fields
+
+
 def extract_skills(text):
     return sorted(name for name, (_, pattern) in SKILLS.items() if pattern.search(text))
 
@@ -263,6 +348,7 @@ def main(argv=None):
         r["job_description"] = JUNK.sub("", r["job_description"] or "").strip()
         r["desc_chars"] = str(len(r["job_description"]))
         r["role_family"] = classify(r["job_title"])
+        r["seniority"] = seniority(r["job_title"])
         r["is_relevant"] = "1" if r["role_family"] in RELEVANT_ROLES else "0"
         is_agg = (r["job_publisher"] or "").strip().lower() in AGGREGATORS
         r["is_summary"] = "1" if is_agg or int(r["desc_chars"]) < SUMMARY_CHARS else "0"
@@ -314,6 +400,15 @@ def main(argv=None):
         skills = extract_skills(text)
         r["skills"] = ";".join(skills)
         r["n_skills"] = len(skills)
+        # requirements: only meaningful on full ads (summaries cut them off)
+        if r["is_summary"] == "0":
+            yrs = min_years(r["job_description"])
+            r["min_years_exp"] = "" if yrs is None else yrs
+            r["min_degree"], r["master_preferred"], fields = education(r["job_description"])
+            r["degree_fields"] = ";".join(fields)
+        else:
+            r["min_years_exp"], r["min_degree"], r["master_preferred"], r["degree_fields"] = "", "", "", ""
+        r["is_manufacturing"] = "1" if MANUFACTURING.search(text) else "0"
         if r["is_relevant"] == "1":
             for s in skills:
                 skill_rows.append({"job_uid": r["job_uid"], "role_family": r["role_family"],
@@ -346,17 +441,29 @@ def main(argv=None):
                         "pct_full_ads": round(100 * full_n / full_total, 1) if full_total else ""})
     summary.sort(key=lambda s: (s["role_family"], -s["jobs_with_skill"]))
 
+    # 4b. skill share by seniority (open relevant full ads), e.g. what lead roles ask for vs juniors
+    full_open = [r for r in relevant if r["is_summary"] == "0"]
+    level_totals = Counter(r["seniority"] for r in full_open)
+    level_counts = Counter((r["seniority"], sk) for r in full_open for sk in filter(None, r["skills"].split(";")))
+    by_level = [{"seniority": lvl, "skill": sk, "category": SKILLS[sk][0], "full_ads_with_skill": n,
+                 "full_ads_at_level": level_totals[lvl], "pct_full_ads": round(100 * n / level_totals[lvl], 1)}
+                for (lvl, sk), n in level_counts.items()]
+    by_level.sort(key=lambda x: (SENIORITY_ORDER.index(x["seniority"]), -x["full_ads_with_skill"]))
+
     # 5. write gold tables
-    clean_cols = ["job_uid", "job_title", "employer_name", "role_family", "is_relevant", "is_summary", "is_open",
+    clean_cols = ["job_uid", "job_title", "employer_name", "role_family", "seniority", "is_relevant", "is_summary", "is_open",
                   "source_name", "all_sources", "job_publisher", "all_publishers", "n_copies", "job_city", "job_state", "job_country",
                   "job_is_remote", "job_employment_type", "job_posted_at_utc", "first_seen_at",
                   "salary_min_month", "salary_max_month", "salary_type", "salary_text",
-                  "n_skills", "skills", "desc_chars", "job_apply_link", "search_query", "job_description"]
+                  "n_skills", "skills", "min_years_exp", "min_degree", "master_preferred", "degree_fields",
+                  "is_manufacturing", "desc_chars", "job_apply_link", "search_query", "job_description"]
     write_csv(outdir / "jobs_clean.csv", clean, clean_cols)
     write_csv(outdir / "job_skills.csv", skill_rows, ["job_uid", "role_family", "skill", "category", "is_open"])
     write_csv(outdir / "skill_summary.csv", summary,
               ["role_family", "skill", "category", "jobs_with_skill", "jobs_in_family", "pct",
                "full_ads_with_skill", "full_ads_in_family", "pct_full_ads"])
+    write_csv(outdir / "skill_by_seniority.csv", by_level,
+              ["seniority", "skill", "category", "full_ads_with_skill", "full_ads_at_level", "pct_full_ads"])
 
     # 6. console report
     print(f"silver rows:            {len(rows)}")
@@ -368,6 +475,8 @@ def main(argv=None):
     for r in relevant:
         by_source[r["all_sources"]] += 1
     print("  by source: " + ", ".join(f"{k} {v}" for k, v in sorted(by_source.items())))
+    lv = Counter(r["seniority"] for r in relevant)
+    print("  by seniority: " + ", ".join(f"{k} {lv[k]}" for k in SENIORITY_ORDER))
     by_family = defaultdict(int)
     for r in clean:
         by_family[r["role_family"]] += 1
@@ -380,7 +489,7 @@ def main(argv=None):
     print("\nTop 15 skills, all relevant jobs   (all jobs % | full ads %):")
     for s in [x for x in summary if x["role_family"] == "all"][:15]:
         print(f"  {s['pct']:5.1f}% | {s['pct_full_ads']:5.1f}%  {s['skill']}")
-    print(f"\nWrote jobs_clean.csv, job_skills.csv, skill_summary.csv to {outdir}")
+    print(f"\nWrote jobs_clean.csv, job_skills.csv, skill_summary.csv, skill_by_seniority.csv to {outdir}")
 
 
 if __name__ == "__main__":

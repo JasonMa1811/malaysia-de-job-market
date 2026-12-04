@@ -41,7 +41,10 @@ TITLE_QUERY = ('(data AND (engineer:* | analyst:* | scien:*)) | (analytics AND e
                ' | "business intelligence" | bi | etl | "data platform" | "big data" | databricks'
                # Dec 2026: ML / AI engineering, data architecture and data governance roles
                ' | "machine learning" | mlops | "ml engineer" | (ai AND engineer:*)'
-               ' | (data AND architect:*) | (data AND (governance | steward:*))')
+               ' | (data AND architect:*) | (data AND (governance | steward:*))'
+               # generic data leadership: "Head of Data", "Data Lead", "Director, Data & Analytics"
+               ' | ("head of" AND (data | analytics)) | "chief data" | (data AND (lead | manager:* | director:*))'
+               ' | (analytics AND (lead | director:*))')
 # Local-language titles, OR-ed onto TITLE_QUERY for that country.
 # Many Japanese ads use katakana titles, so English terms alone would miss them.
 EXTRA_TITLE_TERMS = {
