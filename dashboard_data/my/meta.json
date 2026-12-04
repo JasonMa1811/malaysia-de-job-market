@@ -1,14 +1,14 @@
 {
   "country": "MY",
-  "generated_at": "2026-12-04 08:46 UTC",
-  "open_relevant_jobs": 521,
-  "full_ads": 419,
-  "employers": 300,
+  "generated_at": "2026-12-04 08:54 UTC",
+  "open_relevant_jobs": 580,
+  "full_ads": 435,
+  "employers": 340,
   "with_salary": 22,
   "sources": {
-    "jsearch": 143,
-    "headcount;jsearch": 14,
-    "headcount": 364
+    "jsearch": 202,
+    "headcount;jsearch": 16,
+    "headcount": 362
   },
   "trend": {
     "date_field": "job_posted_at_utc",
