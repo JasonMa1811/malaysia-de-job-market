@@ -1,0 +1,6 @@
+# Light theme with the dashboard's blue as the accent (chips, radios, tabs, progress bars).
+# Chart text uses dark inks for readability, so the theme is fixed to light.
+[theme]
+base = "light"
+primaryColor = "#1b64be"
+textColor = "#191919"

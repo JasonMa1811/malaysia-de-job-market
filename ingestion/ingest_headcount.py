@@ -1,7 +1,9 @@
 """Headcount Labs ingestion for the Malaysia data job market project.
 
 Bronze: every API page saved as raw JSON under data/raw/headcount/<date>/
-Silver: flattened jobs in data/processed/jobs_headcount.csv (upsert on job_uid),
+        (files are prefixed with the country, e.g. my_all_data_roles_p1_*.json)
+Silver: flattened jobs in data/processed/jobs_headcount.csv for MY,
+        data/processed/jobs_headcount_<cc>.csv for other countries (upsert on job_uid),
         same core columns as jobs.csv from JSearch, plus source_name and hc_status.
 
 Each run pulls ALL current Malaysian data jobs (one Boolean title query, ~600 jobs,
@@ -13,6 +15,7 @@ Run from the project root:
     python ingestion/ingest_headcount.py --count-only    # free, no records used
     python ingestion/ingest_headcount.py --max-records 1000
     python ingestion/ingest_headcount.py --date-posted week   # only jobs posted in last 7 days
+    python ingestion/ingest_headcount.py --country JP --count-only   # another country, own silver file
 
 --date-posted all (default) is the full pull and the only mode that marks not_seen,
 because a partial window can't tell a closed job from an older one.
@@ -36,7 +39,22 @@ KEY_FILE = Path(os.getenv("HEADCOUNTLABS_KEY_FILE",
 # removes the noise (data centre, fab roles, ...).
 TITLE_QUERY = ('(data AND (engineer:* | analyst:* | scien:*)) | (analytics AND engineer:*)'
                ' | "business intelligence" | bi | etl | "data platform" | "big data" | databricks')
-BASE_PARAMS = {"country": "MY", "currentness": "current", "title_advanced": TITLE_QUERY}
+# Local-language titles, OR-ed onto TITLE_QUERY for that country.
+# Many Japanese ads use katakana titles, so English terms alone would miss them.
+EXTRA_TITLE_TERMS = {
+    "JP": ['"データエンジニア"', '"データアナリスト"', '"データサイエンティスト"',
+           '"アナリティクスエンジニア"', '"BIエンジニア"', '"データ基盤"', '"データ分析"'],
+}
+BASE_PARAMS = {"currentness": "current"}
+
+
+def title_query(country):
+    extra = EXTRA_TITLE_TERMS.get(country, [])
+    return " | ".join([TITLE_QUERY] + extra) if extra else TITLE_QUERY
+
+
+def silver_path(country):
+    return SILVER_CSV if country == "MY" else SILVER_CSV.with_name(f"jobs_headcount_{country.lower()}.csv")
 # --date-posted names match ingest_jsearch.py; value = days back for posted_since
 DATE_POSTED_DAYS = {"today": 1, "3days": 3, "week": 7, "month": 30}
 
@@ -85,6 +103,11 @@ STATE_KEYWORDS = [
 ]
 
 
+def job_state(loc, country):
+    """MY: clean state name. Other countries: the region as given (e.g. JP-13 or Tokyo)."""
+    return my_state(loc) if country == "MY" else (loc.get("region") or "")
+
+
 def my_state(loc):
     region = loc.get("region") or ""
     if region.upper().startswith("MY-") and region[3:] in MY_STATES:
@@ -125,14 +148,14 @@ def call(session, path, params):
         raise SystemExit(f"HTTP {r.status_code}: {r.text[:300]}")
 
 
-def flatten(job, run_ts):
+def flatten(job, run_ts, country="MY"):
     title = val(job.get("title")) or ""
     employer = val(job.get("employer_name")) or ""
     desc = val(job.get("description")) or ""
 
-    # prefer the Malaysian location (multi-country jobs list US/SG/IN too)
+    # prefer the location in the country we queried (multi-country jobs list US/SG/IN too)
     locs = [val(l) for l in job.get("locations") or [] if val(l)]
-    loc = next((l for l in locs if l.get("country") == "MY"), locs[0] if locs else {})
+    loc = next((l for l in locs if l.get("country") == country), locs[0] if locs else {})
     postings = job.get("postings") or []
     listed = [p for p in postings if p.get("posting_status") == "listed"] or postings
     first = listed[0] if listed else {}
@@ -158,7 +181,7 @@ def flatten(job, run_ts):
         "job_employment_type": emp_type or "",
         "job_is_remote": val(job.get("work_arrangement")) == "remote",
         "job_city": loc.get("city") or "",
-        "job_state": my_state(loc),
+        "job_state": job_state(loc, country),
         "job_country": loc.get("country") or "",
         "job_posted_at_utc": posted[0] if posted else "",
         "job_min_salary": pay.get("min") or "",
@@ -177,16 +200,16 @@ def flatten(job, run_ts):
     }
 
 
-def load_silver():
-    if not SILVER_CSV.exists():
+def load_silver(path):
+    if not path.exists():
         return {}
-    with SILVER_CSV.open(newline="", encoding="utf-8-sig") as f:
+    with path.open(newline="", encoding="utf-8-sig") as f:
         return {row["job_uid"]: row for row in csv.DictReader(f)}
 
 
-def write_silver(rows):
-    SILVER_CSV.parent.mkdir(parents=True, exist_ok=True)
-    with SILVER_CSV.open("w", newline="", encoding="utf-8-sig") as f:
+def write_silver(rows, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows.values())
@@ -200,9 +223,13 @@ def main(argv=None):
                     help="abort if the count is above this, protects the allowance (default: %(default)s)")
     ap.add_argument("--date-posted", choices=list(DATE_POSTED_DAYS) + ["all"], default="all",
                     help="posted window, same names as the JSearch script (default: %(default)s = full pull)")
+    ap.add_argument("--country", default="MY", type=str.upper,
+                    help="ISO 2-letter country code, e.g. MY, JP, SG (default: %(default)s)")
     args = ap.parse_args(argv)
+    cc = args.country
+    silver_csv = silver_path(cc)
 
-    base_params = dict(BASE_PARAMS)
+    base_params = {**BASE_PARAMS, "country": cc, "title_advanced": title_query(cc)}
     if args.date_posted != "all":
         since = date.today() - timedelta(days=DATE_POSTED_DAYS[args.date_posted])
         base_params["posted_since"] = since.isoformat()
@@ -212,7 +239,7 @@ def main(argv=None):
     session.headers["Authorization"] = f"Bearer {load_key()}"
 
     total = call(session, "/v1/jobs/count", base_params).json()["count"]
-    print(f"Matching Malaysian data jobs ({window}): {total}")
+    print(f"Matching {cc} data jobs ({window}): {total}")
     if args.count_only:
         return
     if total > args.max_records:
@@ -222,7 +249,7 @@ def main(argv=None):
     run_dir = RAW_DIR / run_ts[:10]
     run_dir.mkdir(parents=True, exist_ok=True)
 
-    silver = load_silver()
+    silver = load_silver(silver_csv)
     before = len(silver)
     seen, records, page, cursor = set(), 0, 0, None
 
@@ -236,12 +263,12 @@ def main(argv=None):
         jobs = body.get("data") or []
         records += int(r.headers.get("X-Data-Records-Charged", len(jobs)))
 
-        raw_file = run_dir / f"all_data_roles_p{page}_{run_ts[11:19].replace(':', '')}.json"
+        raw_file = run_dir / f"{cc.lower()}_all_data_roles_p{page}_{run_ts[11:19].replace(':', '')}.json"
         raw_file.write_text(json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"page {page}: {len(jobs)} jobs")
 
         for job in jobs:
-            row = flatten(job, run_ts)
+            row = flatten(job, run_ts, cc)
             uid = row["job_uid"]
             if uid in silver:
                 row["first_seen_at"] = silver[uid]["first_seen_at"]
@@ -260,7 +287,7 @@ def main(argv=None):
                 row["hc_status"] = "not_seen"
                 not_seen += 1
 
-    write_silver(silver)
+    write_silver(silver, silver_csv)
     used = r.headers.get("X-Data-Records-Used")
     print("-" * 50)
     print(f"Pages / records this run:  {page} / {records}")
@@ -271,7 +298,7 @@ def main(argv=None):
     if used:
         print(f"Records used this month:   {used} of 100,000")
     print(f"Raw JSON saved under:      {run_dir}")
-    print(f"Silver CSV:                {SILVER_CSV}")
+    print(f"Silver CSV:                {silver_csv}")
 
 
 if __name__ == "__main__":

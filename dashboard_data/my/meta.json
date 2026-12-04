@@ -1,0 +1,45 @@
+{
+  "country": "MY",
+  "generated_at": "2026-12-04 02:46 UTC",
+  "open_relevant_jobs": 439,
+  "full_ads": 338,
+  "employers": 270,
+  "with_salary": 19,
+  "sources": {
+    "jsearch": 143,
+    "headcount;jsearch": 14,
+    "headcount": 282
+  },
+  "trend": {
+    "date_field": "job_posted_at_utc",
+    "recent_days": 60,
+    "baseline_days": 365,
+    "source": "headcount",
+    "cohorts": {
+      "all": {
+        "recent": 136,
+        "baseline": 93
+      },
+      "data_engineer": {
+        "recent": 44,
+        "baseline": 28
+      },
+      "analytics_engineer": {
+        "recent": 8,
+        "baseline": 1
+      },
+      "data_analyst": {
+        "recent": 54,
+        "baseline": 33
+      },
+      "bi": {
+        "recent": 11,
+        "baseline": 9
+      },
+      "data_scientist": {
+        "recent": 19,
+        "baseline": 22
+      }
+    }
+  }
+}

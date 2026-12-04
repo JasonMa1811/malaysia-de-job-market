@@ -7,10 +7,15 @@ Output: data/processed/jobs_clean.csv       one row per deduped job, with role_f
         data/processed/job_skills.csv       long format: one row per job x skill
         data/processed/skill_summary.csv    % of jobs asking for each skill, per role family
 
-Run from the project root:  python transform/transform_jobs.py
+Run from the project root:
+    python transform/transform_jobs.py                 # Malaysia (JSearch + Headcount)
+    python transform/transform_jobs.py --country JP    # reads jobs_headcount_jp.csv, writes data/processed/jp/
+
+Regexes are compiled with re.ASCII so \b works next to Japanese text ("SQLの経験" still matches SQL).
 """
 import argparse
 import csv
+import hashlib
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -23,22 +28,22 @@ ROLE_RULES = [
               r"|metrology|epitaxy|yield|process engineer|quality engineer|reliability engineer"
               r"|chemical|laborator|costing engineer|equipment|signal integrity|\behs\b"
               r"|product engineer|\bnpi\b|reservoir|sales engineer|\boem\b|field deployment|warranty|field quality"
-              r"|training|participant|\bhrd[cf]\b"),
+              r"|training|participant|\bhrd[cf]\b|データセンター"),
     ("other", r"backend|full[- ]?stack|software engineer|software / ai|identity|cloud (platform )?engineer"
               r"|site reliability|application support|application engineer|security engineer"
               r"|team manager|engineering support|engineering data|data services|database"
               r"|business operations intern|service platform|digital solutions"
               r"|sales manager|head of sales|business development|transcript|task creator"
               r"|data protection|supply planner|compensation analyst"),
-    ("data_scientist", r"data scien|scientist|machine learning|\bml engineer"),
-    ("analytics_engineer", r"analytics engineer|analytical engineer|analytics engineering"),
+    ("data_scientist", r"data scien|scientist|machine learning|\bml engineer|データサイエンティスト|機械学習"),
+    ("analytics_engineer", r"analytics engineer|analytical engineer|analytics engineering|アナリティクスエンジニア"),
     ("data_engineer", r"data engineer|data engineering|\betl\b|data platform|data warehouse|\bedw\b"
                       r"|big data|databricks|informatica|snowflake|data architecture|data ingestion"
-                      r"|data pipeline|data factory"),
+                      r"|data pipeline|data factory|data (?:&|and) ai engineer|data devops|データエンジニア|データ基盤"),
     ("bi", r"business intelligence|\bbi\b|power bi|dashboard|\bsac\b"),
-    ("data_analyst", r"data analy|analyst|analytics manager"),
+    ("data_analyst", r"data analy|analyst|analytics manager|データアナリスト|データ分析|アナリスト"),
 ]
-ROLE_RULES = [(name, re.compile(pat, re.I)) for name, pat in ROLE_RULES]
+ROLE_RULES = [(name, re.compile(pat, re.I | re.A)) for name, pat in ROLE_RULES]
 RELEVANT_ROLES = {"data_engineer", "analytics_engineer", "bi", "data_analyst", "data_scientist"}
 
 # Aggregators send rewritten summaries instead of the full ad
@@ -92,13 +97,13 @@ SKILLS = {
     # devops
     "Git": ("devops", r"\bgit\b|github|gitlab"),
     "PowerShell": ("devops", r"\bpowershell\b"),
-    "CI/CD": ("devops", r"ci\s*/\s*cd|continuous integration|continuous deployment"),
+    "CI/CD": ("devops", r"ci\s*[/&-]\s*cd|\bci\s+and\s+cd\b|continuous integration|continuous deployment|continuous delivery"),
     "Docker": ("devops", r"\bdocker\b|container"),
     "Kubernetes": ("devops", r"kubernetes|\bk8s\b"),
     "Terraform": ("devops", r"\bterraform\b|infrastructure[- ]as[- ]code|\biac\b"),
     # ML / AI
-    "Machine Learning": ("ml_ai", r"machine learning|\bml\b"),
-    "GenAI / LLM": ("ml_ai", r"\bllms?\b|generative ai|\bgen\s?ai\b|\brag\b|large language|copilot|openai|\bchatgpt\b|\bclaude\b|\bgemini\b"),
+    "Machine Learning": ("ml_ai", r"machine learning|\bml\b|機械学習"),
+    "GenAI / LLM": ("ml_ai", r"\bllms?\b|generative ai|\bgen\s?ai\b|\brag\b|large language|copilot|openai|\bchatgpt\b|\bclaude\b|\bgemini\b|生成ai"),
     "TensorFlow / PyTorch": ("ml_ai", r"tensorflow|pytorch|keras"),
     "MLflow": ("ml_ai", r"\bmlflow\b"),
     "NLP": ("ml_ai", r"\bnlp\b|natural language processing"),
@@ -111,11 +116,11 @@ SKILLS = {
     "NoSQL / MongoDB": ("database", r"nosql|mongodb|cassandra"),
     # concepts
     "ETL / ELT": ("concept", r"\betl\b|\belt\b"),
-    "Data Modelling": ("concept", r"data model|dimensional model|star schema|snowflake schema"),
-    "Data Warehouse": ("concept", r"data warehous|\bedw\b"),
+    "Data Modelling": ("concept", r"data model|dimensional model|star schema|snowflake schema|データモデリング"),
+    "Data Warehouse": ("concept", r"data warehous|\bedw\b|データウェアハウス"),
     "Data Lake / Lakehouse": ("concept", r"data lake|lakehouse|medallion"),
-    "Data Quality": ("concept", r"data quality|data validation"),
-    "Data Governance": ("concept", r"data governance|data lineage|data catalog|unity catalog|\bgdpr\b|\bpdpa\b"),
+    "Data Quality": ("concept", r"data quality|data validation|データ品質"),
+    "Data Governance": ("concept", r"data governance|data lineage|data catalog|unity catalog|\bgdpr\b|\bpdpa\b|データガバナンス"),
     "Streaming / Real-time": ("concept", r"streaming|real[- ]time"),
     "APIs / REST": ("concept", r"\bapis?\b|\brestful\b"),
     "FastAPI": ("language", r"\bfastapi\b"),
@@ -125,7 +130,7 @@ SKILLS = {
     "SAP / ERP": ("business_system", r"\bsap\b|\berp\b"),
     "CRM": ("business_system", r"\bcrm\b"),
 }
-SKILLS = {name: (cat, re.compile(pat, re.I)) for name, (cat, pat) in SKILLS.items()}
+SKILLS = {name: (cat, re.compile(pat, re.I | re.A)) for name, (cat, pat) in SKILLS.items()}
 
 # ---------- salary parsing ----------
 NUM = r"(\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d+)?)\s?(k)?"
@@ -220,11 +225,17 @@ def write_csv(path, rows, columns):
 # ---------- main ----------
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Silver jobs -> gold tables")
+    ap.add_argument("--country", default="MY", type=str.upper,
+                    help="MY uses both sources; other countries use jobs_headcount_<cc>.csv (default: %(default)s)")
     ap.add_argument("--input", nargs="+",
-                    default=["data/processed/jobs.csv", "data/processed/jobs_headcount.csv"],
-                    help="one or more silver CSVs; missing files are skipped")
-    ap.add_argument("--outdir", default="data/processed")
+                    help="one or more silver CSVs; missing files are skipped (default depends on --country)")
+    ap.add_argument("--outdir", help="default: data/processed for MY, data/processed/<cc> otherwise")
     args = ap.parse_args(argv)
+    cc = args.country.lower()
+    if not args.input:
+        args.input = (["data/processed/jobs.csv", "data/processed/jobs_headcount.csv"] if cc == "my"
+                      else [f"data/processed/jobs_headcount_{cc}.csv"])
+    args.outdir = args.outdir or ("data/processed" if cc == "my" else f"data/processed/{cc}")
 
     rows = []
     for path in map(Path, args.input):
@@ -251,10 +262,31 @@ def main(argv=None):
         is_agg = (r["job_publisher"] or "").strip().lower() in AGGREGATORS
         r["is_summary"] = "1" if is_agg or int(r["desc_chars"]) < SUMMARY_CHARS else "0"
 
-    # 2. dedup across publishers on dedup_key, keep the best copy
+    # 2. dedup across publishers, keep the best copy. Two rows are the same job if they share
+    #    dedup_key (title|employer) OR the same title + identical full description: the second
+    #    catches employer-name variants ("EY" / "Ernst & Young" / blank, "DXC" / "Dxctechnology").
+    parent = list(range(len(rows)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    first_of = {}
+    for i, r in enumerate(rows):
+        keys = [("k", r["dedup_key"])]
+        desc = re.sub(r"\s+", " ", r["job_description"] or "").strip().lower()
+        if len(desc) >= SUMMARY_CHARS:
+            keys.append(("d", re.sub(r"[^a-z]", "", (r["job_title"] or "").lower()), hashlib.md5(desc.encode()).hexdigest()))
+        for k in keys:
+            if k in first_of:
+                parent[find(i)] = find(first_of[k])
+            else:
+                first_of[k] = i
     groups = defaultdict(list)
-    for r in rows:
-        groups[r["dedup_key"]].append(r)
+    for i, r in enumerate(rows):
+        groups[find(i)].append(r)
     clean = []
     for key, group in groups.items():
         best = dict(pick_best(group))
