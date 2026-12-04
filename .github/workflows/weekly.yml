@@ -1,0 +1,87 @@
+# Weekly refresh: pull new job ads, rebuild gold tables, publish dashboard data.
+#
+# Two repos:
+#   this repo (code)                      -> gets the updated dashboard_data/ (Streamlit redeploys from it)
+#   malaysia-de-job-market-data (private) -> bronze + silver history, checked out into data/
+#
+# Secrets (Settings > Secrets and variables > Actions):
+#   RAPIDAPI_KEY           JSearch key
+#   HEADCOUNTLABS_API_KEY  Headcount Labs key
+#   DATA_REPO_TOKEN        fine-grained token: Contents read/write on the data repo only
+
+name: Weekly refresh
+
+on:
+  schedule:
+    - cron: "17 1 * * 1"        # Mondays 01:17 UTC = 09:17 Malaysia time
+  workflow_dispatch:            # "Run workflow" button for manual runs
+    inputs:
+      skip_jsearch:
+        description: "Skip JSearch (save the 200/month quota)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write               # lets the job push dashboard_data/ to this repo
+
+concurrency:
+  group: weekly-refresh         # never two runs at once
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Check out data repo into data/
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/malaysia-de-job-market-data
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: data
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install requirements
+        run: pip install -r requirements.txt
+
+      - name: Run pipeline
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          HEADCOUNTLABS_API_KEY: ${{ secrets.HEADCOUNTLABS_API_KEY }}
+        run: |
+          if [ "${{ inputs.skip_jsearch }}" = "true" ]; then
+            python run_pipeline.py --skip-jsearch
+          else
+            python run_pipeline.py
+          fi
+
+      - name: Compress this run's raw JSON (keeps the data repo small)
+        run: find data/raw -name "*.json" -exec gzip -9 {} \;
+
+      - name: Save bronze + silver to the data repo
+        working-directory: data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No data changes"; exit 0; fi
+          git commit -m "Weekly data refresh $(date -u +%F)"
+          git push
+
+      - name: Publish dashboard data to this repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dashboard_data
+          if git diff --cached --quiet; then echo "No dashboard changes"; exit 0; fi
+          git commit -m "Weekly dashboard refresh $(date -u +%F)"
+          git pull --rebase       # in case you pushed code during the run
+          git push

@@ -129,6 +129,9 @@ def val(field):
 
 
 def load_key():
+    # GitHub Actions / any server: key comes from the HEADCOUNTLABS_API_KEY env var (a repo secret)
+    if os.getenv("HEADCOUNTLABS_API_KEY"):
+        return os.environ["HEADCOUNTLABS_API_KEY"].strip()
     if not KEY_FILE.exists():
         raise SystemExit(f"Key file not found: {KEY_FILE}")
     return json.loads(KEY_FILE.read_text(encoding="utf-8"))["token"].strip()

@@ -148,6 +148,9 @@ def parse_args(argv=None):
 
 
 def load_api_key():
+    # GitHub Actions / any server: key comes from the RAPIDAPI_KEY env var (a repo secret)
+    if os.getenv("RAPIDAPI_KEY"):
+        return os.environ["RAPIDAPI_KEY"].strip()
     if not KEY_FILE.exists():
         raise SystemExit(f"Key file not found: {KEY_FILE}")
     return json.loads(KEY_FILE.read_text(encoding="utf-8"))["token"]
