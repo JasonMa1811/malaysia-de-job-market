@@ -266,6 +266,9 @@ with tab_skills:
     n_full = int(s["full_ads_in_family"].max()) if not s.empty else 0
     st.subheader(f"Top skills: {ROLE_LABELS[role]}")
     st.caption(f"Share of {n_full} full job ads that mention each skill.")
+    if n_full < 30:
+        st.warning(f"Only {n_full} full ads for this role, so one ad moves a skill by {100 / max(n_full, 1):.0f} pts. "
+                   "Read these shares as rough.")
     show(bar_h(s, "pct_full_ads", "skill", "% of full ads", fmt=".0f", suffix="%",
                tooltip=["skill", "category", alt.Tooltip("pct_full_ads:Q", title="% of full ads"),
                         alt.Tooltip("full_ads_with_skill:Q", title="ads")]))
