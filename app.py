@@ -77,7 +77,9 @@ def show(chart):
 
 # ---------- data ----------
 @st.cache_data(ttl=3600)
-def load(cc):
+def load(cc, version):
+    """version = the data files' last-modified time, so new published data is picked up immediately
+    instead of waiting for the cache to expire."""
     d = DATA_ROOT / cc
     read = lambda name: pd.read_csv(d / name) if (d / name).exists() else pd.DataFrame()
     jobs = read("jobs.csv")
@@ -131,7 +133,8 @@ if len(countries) > 1:   # country picker only once a second country is publishe
                           index=countries.index("my") if "my" in countries else 0)
 else:
     cc = countries[0]
-jobs, summary, trend, new_terms, meta, by_level = load(cc)
+data_version = max((f.stat().st_mtime for f in (DATA_ROOT / cc).glob("*")), default=0)
+jobs, summary, trend, new_terms, meta, by_level = load(cc, data_version)
 country = COUNTRY_NAMES.get(cc, cc.upper())
 
 st.markdown(f"""<div class="hero">
