@@ -27,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skill_trends  # noqa: E402
 
+MIN_COHORT = 15   # min ads in both recent and older groups before a role's trend is published
 FAMILIES = ["data_engineer", "analytics_engineer", "data_analyst", "bi", "data_scientist", "data_leadership"]
 JOB_COLUMNS = ["job_uid", "job_title", "employer_name", "role_family", "seniority", "is_summary", "all_sources",
                "job_state", "job_city", "job_employment_type", "job_posted_at_utc", "first_seen_at",
@@ -88,13 +89,15 @@ def main(argv=None):
     for fam in [None] + FAMILIES:
         res = run_trends(src / "jobs_clean.csv", fam, args)
         name = fam or "all"
-        if not res:
+        # a trend needs enough ads on both sides; "8 recent vs 1 older ad" would show +100 pts nonsense
+        if not res or min(res["n_recent"], res["n_baseline"]) < MIN_COHORT:
             continue
         cohorts[name] = {"recent": res["n_recent"], "baseline": res["n_baseline"]}
         trend_rows += [{"role_family": name, **t} for t in res["trend"]]
         if fam is None:
             # only surface terms that are actually rising; the full list stays in data/processed
-            new_terms = [t for t in res["new_terms"] if t["change_pts"] >= 2 and t["z"] >= 2][:30]
+            new_terms = [t for t in res["new_terms"]
+                         if t["change_pts"] >= 2 and t["z"] >= 2 and t["recent_employers"] >= 5][:30]
     if trend_rows:
         write_csv(out / "skill_trend.csv", trend_rows, list(trend_rows[0]))
     if new_terms:

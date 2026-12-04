@@ -1,6 +1,6 @@
 {
   "country": "MY",
-  "generated_at": "2026-12-04 08:54 UTC",
+  "generated_at": "2026-12-04 09:00 UTC",
   "open_relevant_jobs": 580,
   "full_ads": 435,
   "employers": 340,
@@ -24,25 +24,13 @@
         "recent": 48,
         "baseline": 32
       },
-      "analytics_engineer": {
-        "recent": 8,
-        "baseline": 1
-      },
       "data_analyst": {
         "recent": 65,
         "baseline": 38
       },
-      "bi": {
-        "recent": 11,
-        "baseline": 9
-      },
       "data_scientist": {
         "recent": 47,
         "baseline": 45
-      },
-      "data_leadership": {
-        "recent": 6,
-        "baseline": 2
       }
     }
   }

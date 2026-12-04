@@ -23,6 +23,18 @@ COUNTRY_NAMES = {"my": "Malaysia", "jp": "Japan", "sg": "Singapore"}
 ROLE_COLORS = {"Data Engineer": "#257de0", "Analytics Engineer": "#f47230", "Data Analyst": "#00b894",
                "BI": "#f2a600", "Data Scientist / ML": "#ee7fac", "Data Leadership": "#008a17"}
 SENIORITY_ORDER = ["Intern/Junior", "Mid", "Senior", "Lead/Principal", "Manager/Head"]
+# databases / SQL engines an ad can name, grouped by type for the "Which database?" chart
+DB_FAMILY = {
+    "Snowflake": "Cloud warehouse", "BigQuery": "Cloud warehouse", "Redshift": "Cloud warehouse",
+    "Azure SQL / Synapse": "Cloud warehouse",
+    "SQL Server": "Traditional database", "Oracle": "Traditional database", "PostgreSQL": "Traditional database",
+    "MySQL / MariaDB": "Traditional database",
+    "Teradata": "Enterprise / legacy", "SAP HANA": "Enterprise / legacy", "DB2": "Enterprise / legacy",
+    "Hive / Presto / Trino": "Big-data SQL engine",
+    "NoSQL / MongoDB": "NoSQL / search", "Redis": "NoSQL / search", "Elasticsearch": "NoSQL / search",
+}
+DB_FAMILY_ORDER = ["Cloud warehouse", "Traditional database", "Big-data SQL engine", "Enterprise / legacy", "NoSQL / search"]
+DB_SCALE = alt.Scale(domain=DB_FAMILY_ORDER, range=["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"])
 ROLE_SCALE = alt.Scale(domain=list(ROLE_COLORS), range=list(ROLE_COLORS.values()))
 
 INK, INK_SOFT = "#191919", "#3d3d3d"     # text inks: dark enough to read, never the series color
@@ -301,6 +313,33 @@ with tab_skills:
     show(bar_h(s, "pct_full_ads", "skill", "% of full ads", fmt=".0f", suffix="%",
                tooltip=["skill", "category", alt.Tooltip("pct_full_ads:Q", title="% of full ads"),
                         alt.Tooltip("full_ads_with_skill:Q", title="ads")]))
+
+    st.subheader(f"Which database? {ROLE_LABELS[role]}")
+    sql_ads = jobs[(jobs["is_summary"] == 0) & jobs["skills"].str.split(";").apply(lambda xs: "SQL" in xs)]
+    if role != "all":
+        sql_ads = sql_ads[sql_ads["role_family"] == role]
+    if len(sql_ads) >= 5:
+        sets = sql_ads["skills"].str.split(";").apply(set)
+        named = sets.apply(lambda xs: bool(xs & set(DB_FAMILY)))
+        db = pd.DataFrame([{"database": d, "family": f, "ads": int(sets.apply(lambda xs, d=d: d in xs).sum())}
+                           for d, f in DB_FAMILY.items()])
+        db = db[db["ads"] > 0]
+        db["pct"] = 100 * db["ads"] / len(sql_ads)
+        st.caption(f"Of {len(sql_ads)} full ads that ask for SQL, {100 * (~named).mean():.0f}% don't name any database "
+                   "(SQL as a general skill). Bars: share of SQL ads naming each database.")
+        if len(db):
+            db["_label"] = db["pct"].map(lambda v: f"{v:.0f}%")
+            order = list(db.sort_values("pct", ascending=False)["database"])
+            base = alt.Chart(db).encode(
+                y=alt.Y("database:N", sort=order, title=None),
+                x=alt.X("pct:Q", title="% of SQL ads", axis=alt.Axis(grid=False, tickCount=5),
+                        scale=alt.Scale(domain=[0, max(float(db["pct"].max()), 1) * 1.15], nice=False)),
+                tooltip=["database", "family", "ads", alt.Tooltip("pct:Q", title="% of SQL ads", format=".0f")])
+            bars = base.mark_bar(cornerRadiusEnd=4, size=14).encode(
+                color=alt.Color("family:N", title=None, scale=DB_SCALE, legend=alt.Legend(orient="top")))
+            show((bars + base.mark_text(align="left", dx=4).encode(text="_label:N")).properties(height=alt.Step(26)))
+    else:
+        st.caption("Too few SQL ads for this role to break down.")
 
     st.subheader("Compare roles")
     st.caption("Top 15 skills overall, % of full ads per role. Darker = asked for more often.")

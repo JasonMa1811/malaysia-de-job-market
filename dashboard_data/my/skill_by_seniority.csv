@@ -35,6 +35,7 @@ Intern/Junior,Hadoop,processing,1,25,4.0
 Intern/Junior,Java,language,1,25,4.0
 Intern/Junior,Kubernetes,devops,1,25,4.0
 Intern/Junior,PostgreSQL,database,1,25,4.0
+Intern/Junior,Redis,database,1,25,4.0
 Intern/Junior,Terraform,devops,1,25,4.0
 Intern/Junior,CI/CD,devops,1,25,4.0
 Mid,Python,language,132,228,57.9
@@ -62,29 +63,29 @@ Mid,Docker,devops,29,228,12.7
 Mid,Statistics,concept,29,228,12.7
 Mid,Tableau,bi,28,228,12.3
 Mid,Data Lake / Lakehouse,concept,24,228,10.5
-Mid,Snowflake,platform,22,228,9.6
+Mid,Snowflake,platform,21,228,9.2
 Mid,R,language,21,228,9.2
 Mid,Kubernetes,devops,19,228,8.3
 Mid,Master Data (MDM),concept,19,228,8.3
 Mid,BigQuery,platform,18,228,7.9
 Mid,Oracle,database,16,228,7.0
 Mid,Azure Data Factory,orchestration,15,228,6.6
+Mid,SQL Server,database,14,228,6.1
 Mid,Hadoop,processing,14,228,6.1
 Mid,TensorFlow / PyTorch,ml_ai,14,228,6.1
 Mid,JavaScript / TypeScript,language,12,228,5.3
+Mid,Hive / Presto / Trino,processing,12,228,5.3
 Mid,FastAPI,language,12,228,5.3
 Mid,dbt,orchestration,11,228,4.8
 Mid,Microsoft Fabric,platform,11,228,4.8
-Mid,Hive,processing,11,228,4.8
 Mid,Airflow,orchestration,10,228,4.4
-Mid,SQL Server,database,10,228,4.4
+Mid,Azure SQL / Synapse,platform,10,228,4.4
 Mid,RPA / Power Platform,ml_ai,10,228,4.4
 Mid,CRM,business_system,10,228,4.4
 Mid,Redshift,platform,9,228,3.9
 Mid,Terraform,devops,9,228,3.9
 Mid,Kafka,processing,9,228,3.9
 Mid,Looker,bi,8,228,3.5
-Mid,Synapse,platform,8,228,3.5
 Mid,NLP,ml_ai,8,228,3.5
 Mid,PostgreSQL,database,7,228,3.1
 Mid,Delta Lake,platform,7,228,3.1
@@ -97,15 +98,20 @@ Mid,Java,language,6,228,2.6
 Mid,MLflow,ml_ai,6,228,2.6
 Mid,Talend,orchestration,5,228,2.2
 Mid,Salesforce,business_system,5,228,2.2
+Mid,Elasticsearch,database,5,228,2.2
+Mid,MySQL / MariaDB,database,5,228,2.2
 Mid,Qlik,bi,4,228,1.8
 Mid,Informatica,orchestration,4,228,1.8
 Mid,Flink,processing,4,228,1.8
-Mid,MySQL,database,4,228,1.8
 Mid,AWS Glue,orchestration,4,228,1.8
+Mid,DB2,database,3,228,1.3
 Mid,PowerShell,devops,3,228,1.3
+Mid,Redis,database,3,228,1.3
 Mid,C# / .NET,language,3,228,1.3
 Mid,Prefect,orchestration,2,228,0.9
 Mid,NiFi,orchestration,2,228,0.9
+Mid,Teradata,database,2,228,0.9
+Mid,SAP HANA,database,1,228,0.4
 Senior,Python,language,69,102,67.6
 Senior,SQL,language,67,102,65.7
 Senior,Machine Learning,ml_ai,38,102,37.3
@@ -143,34 +149,38 @@ Senior,Redshift,platform,9,102,8.8
 Senior,Looker,bi,9,102,8.8
 Senior,Oracle,database,8,102,7.8
 Senior,Kafka,processing,8,102,7.8
+Senior,NoSQL / MongoDB,database,8,102,7.8
 Senior,CRM,business_system,7,102,6.9
+Senior,SQL Server,database,7,102,6.9
 Senior,JavaScript / TypeScript,language,7,102,6.9
-Senior,NoSQL / MongoDB,database,7,102,6.9
 Senior,FastAPI,language,7,102,6.9
 Senior,Azure Data Factory,orchestration,6,102,5.9
-Senior,Snowflake,platform,6,102,5.9
+Senior,Hive / Presto / Trino,processing,6,102,5.9
 Senior,Master Data (MDM),concept,6,102,5.9
+Senior,Azure SQL / Synapse,platform,5,102,4.9
 Senior,Microsoft Fabric,platform,5,102,4.9
 Senior,RPA / Power Platform,ml_ai,5,102,4.9
 Senior,Informatica,orchestration,5,102,4.9
+Senior,Snowflake,platform,5,102,4.9
 Senior,dbt,orchestration,5,102,4.9
 Senior,NLP,ml_ai,5,102,4.9
 Senior,Hadoop,processing,5,102,4.9
-Senior,SQL Server,database,4,102,3.9
 Senior,Java,language,4,102,3.9
+Senior,SAP HANA,database,4,102,3.9
 Senior,MLflow,ml_ai,3,102,2.9
 Senior,C# / .NET,language,3,102,2.9
-Senior,Synapse,platform,3,102,2.9
 Senior,Google Analytics / GA4,bi,3,102,2.9
-Senior,Hive,processing,3,102,2.9
 Senior,SSIS,orchestration,3,102,2.9
 Senior,NiFi,orchestration,2,102,2.0
 Senior,Talend,orchestration,2,102,2.0
 Senior,Prefect,orchestration,2,102,2.0
+Senior,Elasticsearch,database,2,102,2.0
 Senior,Salesforce,business_system,2,102,2.0
 Senior,PostgreSQL,database,2,102,2.0
 Senior,SAS,language,2,102,2.0
 Senior,PowerShell,devops,1,102,1.0
+Senior,Teradata,database,1,102,1.0
+Senior,Redis,database,1,102,1.0
 Senior,Flink,processing,1,102,1.0
 Lead/Principal,SQL,language,20,38,52.6
 Lead/Principal,Machine Learning,ml_ai,18,38,47.4
@@ -197,7 +207,7 @@ Lead/Principal,Streaming / Real-time,concept,6,38,15.8
 Lead/Principal,SAP / ERP,business_system,6,38,15.8
 Lead/Principal,Azure Data Factory,orchestration,5,38,13.2
 Lead/Principal,Hadoop,processing,5,38,13.2
-Lead/Principal,Synapse,platform,4,38,10.5
+Lead/Principal,Azure SQL / Synapse,platform,4,38,10.5
 Lead/Principal,Terraform,devops,4,38,10.5
 Lead/Principal,Oracle,database,4,38,10.5
 Lead/Principal,Git,devops,4,38,10.5
@@ -210,10 +220,12 @@ Lead/Principal,JavaScript / TypeScript,language,3,38,7.9
 Lead/Principal,BigQuery,platform,2,38,5.3
 Lead/Principal,Kafka,processing,2,38,5.3
 Lead/Principal,NoSQL / MongoDB,database,2,38,5.3
+Lead/Principal,Teradata,database,2,38,5.3
 Lead/Principal,Salesforce,business_system,2,38,5.3
 Lead/Principal,Excel,bi,2,38,5.3
 Lead/Principal,Java,language,2,38,5.3
 Lead/Principal,AWS Glue,orchestration,2,38,5.3
+Lead/Principal,Hive / Presto / Trino,processing,2,38,5.3
 Lead/Principal,Redshift,platform,2,38,5.3
 Lead/Principal,NLP,ml_ai,2,38,5.3
 Lead/Principal,SAS,language,2,38,5.3
@@ -221,13 +233,13 @@ Lead/Principal,Statistics,concept,2,38,5.3
 Lead/Principal,C# / .NET,language,2,38,5.3
 Lead/Principal,CRM,business_system,1,38,2.6
 Lead/Principal,Flink,processing,1,38,2.6
-Lead/Principal,Hive,processing,1,38,2.6
 Lead/Principal,Delta Lake,platform,1,38,2.6
 Lead/Principal,MLflow,ml_ai,1,38,2.6
 Lead/Principal,Informatica,orchestration,1,38,2.6
 Lead/Principal,PostgreSQL,database,1,38,2.6
 Lead/Principal,SQL Server,database,1,38,2.6
 Lead/Principal,Talend,orchestration,1,38,2.6
+Lead/Principal,SAP HANA,database,1,38,2.6
 Lead/Principal,dbt,orchestration,1,38,2.6
 Manager/Head,Data Governance,concept,27,42,64.3
 Manager/Head,Machine Learning,ml_ai,19,42,45.2
@@ -268,10 +280,11 @@ Manager/Head,CRM,business_system,2,42,4.8
 Manager/Head,RPA / Power Platform,ml_ai,2,42,4.8
 Manager/Head,Hadoop,processing,2,42,4.8
 Manager/Head,Java,language,1,42,2.4
-Manager/Head,Hive,processing,1,42,2.4
+Manager/Head,Hive / Presto / Trino,processing,1,42,2.4
 Manager/Head,NLP,ml_ai,1,42,2.4
 Manager/Head,TensorFlow / PyTorch,ml_ai,1,42,2.4
-Manager/Head,Synapse,platform,1,42,2.4
+Manager/Head,Azure SQL / Synapse,platform,1,42,2.4
+Manager/Head,Teradata,database,1,42,2.4
 Manager/Head,Google Analytics / GA4,bi,1,42,2.4
 Manager/Head,SAP / ERP,business_system,1,42,2.4
 Manager/Head,Docker,devops,1,42,2.4

@@ -62,7 +62,7 @@ e.g i.e description equal opportunity employer
 IGNORE_TERMS = {t.lower() for t in """
 Microsoft AI AI-driven Type Accountabilities Economics Apps Fortune Sigma Australia Flex Jalan
 PowerPoint Facebook Delta Lambda S3
-CD Google LinkedIn AI-ready LRT SharePoint CI North Philippines BAU SOPs JSON SLAs Unity East ROI Hong Kong Germany Confluence
+CD Google LinkedIn AI-ready Twitter Instagram TikTok QC LRT SharePoint CI North Philippines BAU SOPs JSON SLAs Unity East ROI Hong Kong Germany Confluence
 """.split()}
 
 TOKEN = re.compile(r"\b[A-Za-z][A-Za-z0-9+#.\-]*[A-Za-z0-9+#]\b|\b[A-Z]\b")
@@ -225,7 +225,8 @@ def main(argv=None):
         i = order[rank - 1]
         running = min(running, math.erfc(abs(trend[i]["z"]) / math.sqrt(2)) * m / rank)
         trend[i]["q"] = round(running, 3)
-        trend[i]["likely_real"] = running < 0.10
+        # never "likely real" on tiny groups: the z-test isn't valid with a handful of ads
+        trend[i]["likely_real"] = running < 0.10 and min(n_rec, n_base) >= 20
     trend.sort(key=lambda t: t["change_pts"], reverse=True)
 
     # ---------- 2. new terms the dictionary doesn't know ----------

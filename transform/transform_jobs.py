@@ -92,15 +92,15 @@ SKILLS = {
     # processing / big data
     "Spark / PySpark": ("processing", r"\b(?:py)?spark\b"),
     "Hadoop": ("processing", r"\bhadoop\b"),
-    "Hive": ("processing", r"\bhive\b"),
+    "Hive / Presto / Trino": ("processing", r"\bhive\b|\bpresto\b|\btrino\b|\bathena\b"),
     "Kafka": ("processing", r"\bkafka\b"),
     "Flink": ("processing", r"\bflink\b"),
     # platforms / warehouses
     "Databricks": ("platform", r"\bdatabricks\b"),
-    "Snowflake": ("platform", r"\bsnowflake\b"),
+    "Snowflake": ("platform", r"\bsnowflake\b(?!\s*schemas?)"),   # "snowflake schema" is a modelling term
     "BigQuery": ("platform", r"\bbig\s?query\b"),
     "Redshift": ("platform", r"\bredshift\b"),
-    "Synapse": ("platform", r"\bsynapse\b"),
+    "Azure SQL / Synapse": ("platform", r"\bsynapse\b|azure sql"),
     "Microsoft Fabric": ("platform", r"\bmicrosoft fabric\b|\bfabric\b"),
     "Delta Lake": ("platform", r"\bdelta lake\b|\bdelta tables?\b|delta live tables|\bdlt\b"),
     # orchestration / ETL tools
@@ -139,11 +139,16 @@ SKILLS = {
     "NLP": ("ml_ai", r"\bnlp\b|natural language processing"),
     "RPA / Power Platform": ("ml_ai", r"\brpa\b|uipath|power automate|robotic process|power ?apps|power platform"),
     # databases
-    "PostgreSQL": ("database", r"postgres"),
-    "MySQL": ("database", r"\bmysql\b"),
-    "Oracle": ("database", r"\boracle\b"),
-    "SQL Server": ("database", r"sql server|\bmssql\b"),
-    "NoSQL / MongoDB": ("database", r"nosql|mongodb|cassandra"),
+    "PostgreSQL": ("database", r"postgre|\bpsql\b"),
+    "MySQL / MariaDB": ("database", r"\bmysql\b|mariadb"),
+    "Oracle": ("database", r"\boracle\b|pl/sql"),
+    "SQL Server": ("database", r"sql server|\bmssql\b|t-sql|\btsql\b|\bssis\b|\bssms\b"),
+    "Teradata": ("database", r"teradata"),
+    "SAP HANA": ("database", r"\bhana\b"),
+    "DB2": ("database", r"\bdb2\b"),
+    "NoSQL / MongoDB": ("database", r"nosql|mongodb|cassandra|dynamodb|couchbase"),
+    "Redis": ("database", r"\bredis\b"),
+    "Elasticsearch": ("database", r"elasticsearch|opensearch"),
     # concepts
     "ETL / ELT": ("concept", r"\betl\b|\belt\b"),
     "Data Modelling": ("concept", r"data model|dimensional model|star schema|snowflake schema|データモデリング"),
