@@ -15,7 +15,7 @@ import json
 import os
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -97,6 +97,25 @@ def fetch(params):
     raise SystemExit("Gave up after 3 retries")
 
 
+AGO = re.compile(r"(\d+)\+?\s*(minute|hour|day|week|month)s?\s+ago", re.I)
+AGO_DAYS = {"minute": 1 / 1440, "hour": 1 / 24, "day": 1, "week": 7, "month": 30}
+
+
+def posted_utc(job, run_ts):
+    """Posting time in UTC. JSearch sometimes leaves job_posted_at_datetime_utc empty (seen on JobLeads
+    listings), so fall back to the unix timestamp, then to the human text like "7 days ago"."""
+    if job.get("job_posted_at_datetime_utc"):
+        return job["job_posted_at_datetime_utc"]
+    if job.get("job_posted_at_timestamp"):
+        return datetime.fromtimestamp(int(job["job_posted_at_timestamp"]), timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    m = AGO.search(job.get("job_posted_at") or "")
+    if m:
+        run = datetime.strptime(run_ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        when = run - timedelta(days=int(m.group(1)) * AGO_DAYS[m.group(2).lower()])
+        return when.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    return None
+
+
 def flatten(job, query, run_ts):
     desc = job.get("job_description") or ""
     return {
@@ -109,7 +128,7 @@ def flatten(job, query, run_ts):
         "job_city": job.get("job_city"),
         "job_state": job.get("job_state"),
         "job_country": job.get("job_country"),
-        "job_posted_at_utc": job.get("job_posted_at_datetime_utc"),
+        "job_posted_at_utc": posted_utc(job, run_ts),
         "job_min_salary": job.get("job_min_salary"),
         "job_max_salary": job.get("job_max_salary"),
         "job_salary_period": job.get("job_salary_period"),
@@ -218,6 +237,7 @@ def main(argv=None):
                 if uid in silver:
                     old = silver[uid]
                     row["first_seen_at"] = old["first_seen_at"]
+                    row["job_posted_at_utc"] = old.get("job_posted_at_utc") or row["job_posted_at_utc"]   # first value wins
                     # keep every query that ever matched this job, not just the last one
                     queries = [q for q in (old.get("search_query") or "").split(";") if q]
                     if query not in queries:

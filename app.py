@@ -105,12 +105,14 @@ def load(cc, version):
             jobs["seniority"] = "Mid"
         jobs["seniority"] = jobs["seniority"].fillna("Mid")
         for col, default in [("min_years_exp", None), ("min_degree", ""), ("master_preferred", 0),
-                             ("degree_fields", ""), ("is_manufacturing", 0)]:
+                             ("degree_fields", ""), ("is_manufacturing", 0), ("is_stale", 0), ("is_agency", 0)]:
             if col not in jobs:
                 jobs[col] = default
         jobs["min_years_exp"] = pd.to_numeric(jobs["min_years_exp"], errors="coerce")
         jobs["min_degree"] = jobs["min_degree"].fillna("")
         jobs["degree_fields"] = jobs["degree_fields"].fillna("")
+        for col in ["is_stale", "is_agency"]:
+            jobs[col] = pd.to_numeric(jobs[col], errors="coerce").fillna(0).astype(int)
     meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").exists() else {}
     return (jobs, read("skill_summary.csv"), read("skill_trend.csv"), read("new_terms.csv"), meta,
             read("skill_by_seniority.csv"))
@@ -146,14 +148,17 @@ if len(countries) > 1:   # country picker only once a second country is publishe
 else:
     cc = countries[0]
 data_version = max((f.stat().st_mtime for f in (DATA_ROOT / cc).glob("*")), default=0)
-jobs, summary, trend, new_terms, meta, by_level = load(cc, data_version)
+jobs_all, summary, trend, new_terms, meta, by_level = load(cc, data_version)
+# every chart uses live ads only; stale ones (still listed 180+ days after posting) stay in the Job explorer
+jobs = jobs_all[jobs_all["is_stale"] == 0] if not jobs_all.empty else jobs_all
+n_stale = len(jobs_all) - len(jobs)
 country = COUNTRY_NAMES.get(cc, cc.upper())
 
 st.markdown(f"""<div class="hero">
 <h1>{country} data job market</h1>
 <p>What employers actually ask for in data engineering, analytics, BI and data science roles, from open job ads.</p>
 <div class="chips"><span class="chip">Updated {meta.get('generated_at', '?')}</span>
-<span class="chip">{meta.get('open_relevant_jobs', len(jobs)):,} open jobs</span>
+<span class="chip">{len(jobs):,} open jobs</span>
 <span class="chip">Headcount Labs + JSearch</span><span class="chip">Refreshed weekly</span></div>
 </div>""", unsafe_allow_html=True)
 
@@ -193,7 +198,7 @@ tab_over, tab_me, tab_skills, tab_req, tab_trend, tab_jobs, tab_pay, tab_about =
 
 # ---------- overview ----------
 with tab_over:
-    n_jobs, n_full = meta.get("open_relevant_jobs", len(jobs)), meta.get("full_ads", 0)
+    n_jobs, n_full = len(jobs), int((jobs["is_summary"] == 0).sum())
     top_role = jobs["role"].value_counts()
     cards([
         {"label": "Open data jobs", "value": f"{n_jobs:,}",
@@ -597,8 +602,13 @@ with tab_jobs:
     levels_f = g2.multiselect("Level", SENIORITY_ORDER, placeholder="All levels")
     full_only = g3.toggle("Full ads only", value=False)
     mfg_only = g3.toggle("Manufacturing / semiconductor", value=False)
+    hide_agency = g3.toggle("Hide agency ads", value=False,
+                            help="Posted by a recruiter or outsourcing firm for a client company")
+    show_stale = g3.toggle(f"Show stale ads ({n_stale})", value=False,
+                           help="Still listed 180+ days after posting, often evergreen or CV-collecting ads. "
+                                "Left out of every chart.")
 
-    view = jobs
+    view = jobs_all if show_stale else jobs
     if roles_f:
         view = view[view["role"].isin(roles_f)]
     if states_f:
@@ -615,14 +625,20 @@ with tab_jobs:
         view = view[view["is_summary"] == 0]
     if mfg_only:
         view = view[view["is_manufacturing"] == 1]
+    if hide_agency:
+        view = view[view["is_agency"] == 0]
+    view = view.assign(note=[", ".join(t for t, on in (("Agency", a), ("Stale", st_)) if on)
+                             for a, st_ in zip(view["is_agency"], view["is_stale"])])
 
-    st.caption(f"{len(view)} of {len(jobs)} jobs")
+    st.caption(f"{len(view)} of {len(jobs_all) if show_stale else len(jobs)} jobs. "
+               + ("Includes stale ads (still listed 180+ days after posting)." if show_stale
+                  else f"{n_stale} stale ads (180+ days old) hidden; switch on to see them."))
     st.dataframe(
         view.sort_values("posted", ascending=False)[
-            ["job_title", "employer_name", "role", "seniority", "min_years_exp", "job_state", "posted",
+            ["job_title", "employer_name", "note", "role", "seniority", "min_years_exp", "job_state", "posted",
              "job_apply_link", "skills"]],
         hide_index=True, width="stretch", height=560,
-        column_config={"job_title": "Title", "employer_name": "Employer", "role": "Role", "seniority": "Level",
+        column_config={"job_title": "Title", "employer_name": "Employer", "note": "Note", "role": "Role", "seniority": "Level",
                        "min_years_exp": st.column_config.NumberColumn("Yrs", format="%d"),
                        "job_state": "State", "posted": "Posted",
                        "skills": st.column_config.TextColumn("Skills", width="large"),

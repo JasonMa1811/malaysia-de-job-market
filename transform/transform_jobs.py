@@ -17,6 +17,7 @@ import argparse
 import csv
 import hashlib
 import re
+from datetime import datetime, timedelta, timezone
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -69,9 +70,22 @@ SENIORITY_RULES = [
 SENIORITY_RULES = [(name, re.compile(pat, re.I | re.A)) for name, pat in SENIORITY_RULES]
 SENIORITY_ORDER = ["Intern/Junior", "Mid", "Senior", "Lead/Principal", "Manager/Head"]
 
-# Aggregators send rewritten summaries instead of the full ad
-AGGREGATORS = {"jobleads", "trabajo.org", "jooble", "talent.com", "expertini", "malaysia jobs expertini"}
+# Aggregators send rewritten summaries instead of the full ad.
+# Jooble is not here: its long texts are the original ad word for word (its short AI summaries
+# are still caught by SUMMARY_CHARS below).
+AGGREGATORS = {"jobleads", "trabajo.org", "talent.com", "expertini", "malaysia jobs expertini"}
 SUMMARY_CHARS = 800
+
+# Agency ads: a recruiter or outsourcing firm posting for a client (e.g. Fuku posting Hytech's job).
+# Kept in all stats (they are real jobs), flagged so the explorer can show / hide them.
+AGENCY_NAME = re.compile(r"agensi pekerjaan|recruit|staffing|headhunt|executive search|talent (?:search|solutions)"
+                         r"|\b(?:randstad|hays|michael page|robert walters|adecco|manpower|kelly services|persol"
+                         r"|two95|fuku|links international|charterhouse|ambition|morgan mckinley|kerry consulting"
+                         r"|antal|monroe consulting)\b", re.I)
+AGENCY_TEXT = re.compile(r"\bour client\b|on behalf of (?:our|a) client|for one of our clients", re.I)
+# Stale ads: still listed 180+ days after posting (evergreen / CV-collecting ads).
+# Left out of skill shares so the stats reflect live demand; still shown in the explorer behind a toggle.
+STALE_DAYS = 180
 
 # ---------- skills dictionary: name -> (category, regex) ----------
 SKILLS = {
@@ -156,7 +170,12 @@ SKILLS = {
     "Data Lake / Lakehouse": ("concept", r"data lake|lakehouse|medallion"),
     "Data Quality": ("concept", r"data quality|data validation|データ品質"),
     "Data Governance": ("concept", r"data governance|data lineage|data catalog|unity catalog|\bgdpr\b|\bpdpa\b|データガバナンス"),
-    "Streaming / Real-time": ("concept", r"streaming|real[- ]time"),
+    # "real-time" alone is usually BI talk ("real-time dashboards / monitoring / insights"), so only count it
+    # next to data-engineering words or as "real-time and batch"
+    "Streaming / Real-time": ("concept", r"\bstreaming\b|real[- ]time (?:data|streaming|pipelines?|processing|ingestion"
+                                         r"|analytics|events?|integration|systems?|inference|apis?)"
+                                         r"|real[- ]time\)?\s*(?:and|or|/|&)\s*(?:batch|offline)"
+                                         r"|batch\s*(?:and|or|/|&|\()\s*(?:near[- ])?real[- ]time"),
     "APIs / REST": ("concept", r"\bapis?\b|\brestful\b"),
     "FastAPI": ("language", r"\bfastapi\b"),
     "Master Data (MDM)": ("concept", r"\bmdm\b|master data"),
@@ -251,6 +270,10 @@ def seniority(title):
 # ---------- requirements: years of experience, degree, industry ----------
 YEARS = re.compile(r"(?<![\d.])(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*(\d{1,2})\s*)?(?:\+\s*)?years?(?:'s|’s)?"
                    r"\s*(?:of\s+)?(?:[\w/&,-]+\s+){0,5}?(?:experience|exp\b)", re.I)
+# years stated AFTER the word experience, in the same bullet:
+# "Experience in a SOC ... (minimum 3 years)", "Experience: 5+ years", "experience of at least 4 years"
+YEARS_AFTER = re.compile(r"\bexperience\b(?:[^\n•;.]{0,200}?(?:minimum|min\.?|at least)\s*(?:of\s*)?|\s*[:–-]\s*)"
+                         r"(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b", re.I)
 FRESH = re.compile(r"fresh graduates?(?: are)? (?:welcome|encouraged|may|are welcome)|no (?:prior )?experience (?:required|needed)",
                    re.I)
 # an education clause: from a degree word to the end of that bullet / sentence, cut before "experience"
@@ -292,6 +315,8 @@ MANUFACTURING = re.compile(r"semiconductor|manufactur|\bwafer|\bfab\b|\bmes\b|ma
 def min_years(text):
     """Lowest years-of-experience number the ad asks for ("3-5 years" -> 3); 0 if fresh grads welcome."""
     found = [int(a) for a, _ in YEARS.findall(text) if int(a) <= 20]
+    if not found:   # fallback only: "10 years experience, with at least 4 in a lead role" must stay 10
+        found = [int(a) for a in YEARS_AFTER.findall(text) if int(a) <= 20]
     if found:
         return min(found)
     return 0 if FRESH.search(text) else None
@@ -386,9 +411,12 @@ def main(argv=None):
     first_of = {}
     for i, r in enumerate(rows):
         keys = [("k", r["dedup_key"])]
-        desc = re.sub(r"\s+", " ", r["job_description"] or "").strip().lower()
+        desc = r["job_description"] or ""
         if len(desc) >= SUMMARY_CHARS:
-            keys.append(("d", re.sub(r"[^a-z]", "", (r["job_title"] or "").lower()), hashlib.md5(desc.encode()).hexdigest()))
+            # same full ad text = same job, even when an aggregator renames the title or employer
+            # (e.g. Fuku's "Data Engineer" re-listed on Jooble as "Remote Data Engineer - AWS, Data Lakes & BI"
+            # by "Fuku by Momofuku"). Letters and digits only, so markdown escapes and spacing don't matter.
+            keys.append(("d", hashlib.md5(re.sub(r"[^a-z0-9]", "", desc.lower()).encode()).hexdigest()))
         for k in keys:
             if k in first_of:
                 parent[find(i)] = find(first_of[k])
@@ -397,6 +425,7 @@ def main(argv=None):
     groups = defaultdict(list)
     for i, r in enumerate(rows):
         groups[find(i)].append(r)
+    stale_before = (datetime.now(timezone.utc) - timedelta(days=STALE_DAYS)).strftime("%Y-%m-%d")
     clean = []
     for key, group in groups.items():
         best = dict(pick_best(group))
@@ -405,6 +434,10 @@ def main(argv=None):
         best["all_sources"] = ";".join(sorted({g["source_name"] for g in group}))
         best["first_seen_at"] = min(g["first_seen_at"] for g in group)
         best["is_open"] = "1" if any(g["is_open"] == "1" for g in group) else "0"
+        best["is_agency"] = "1" if (AGENCY_NAME.search(best["employer_name"] or "")
+                                    or AGENCY_TEXT.search(best["job_description"] or "")) else "0"
+        posted = (best["job_posted_at_utc"] or "")[:10]
+        best["is_stale"] = "1" if posted and posted < stale_before else "0"
         clean.append(best)
 
     # 3. salary + skills
@@ -433,8 +466,9 @@ def main(argv=None):
                 skill_rows.append({"job_uid": r["job_uid"], "role_family": r["role_family"],
                                    "skill": s, "category": SKILLS[s][0], "is_open": r["is_open"]})
 
-    # 4. skill summary: share of OPEN relevant jobs per role family asking for each skill
-    relevant = [r for r in clean if r["is_relevant"] == "1" and r["is_open"] == "1"]
+    # 4. skill summary: share of LIVE relevant jobs (open, not stale) per role family asking for each skill
+    open_relevant = [r for r in clean if r["is_relevant"] == "1" and r["is_open"] == "1"]
+    relevant = [r for r in open_relevant if r["is_stale"] == "0"]
     # Aggregator summaries rarely list tools, so pct_full_ads (full job ads only) is the
     # more reliable number; pct (all jobs) is a lower bound.
     summary_flag = {r["job_uid"]: r["is_summary"] == "1" for r in relevant}
@@ -445,7 +479,7 @@ def main(argv=None):
             family_full[fam] += r["is_summary"] == "0"
     counts, counts_full = defaultdict(int), defaultdict(int)
     for s in skill_rows:
-        if s["is_open"] != "1":
+        if s["job_uid"] not in summary_flag:   # closed, stale or not relevant
             continue
         for fam in (s["role_family"], "all"):
             counts[(fam, s["skill"])] += 1
@@ -471,6 +505,7 @@ def main(argv=None):
 
     # 5. write gold tables
     clean_cols = ["job_uid", "job_title", "employer_name", "role_family", "seniority", "is_relevant", "is_summary", "is_open",
+                  "is_stale", "is_agency",
                   "source_name", "all_sources", "job_publisher", "all_publishers", "n_copies", "job_city", "job_state", "job_country",
                   "job_is_remote", "job_employment_type", "job_posted_at_utc", "first_seen_at",
                   "salary_min_month", "salary_max_month", "salary_type", "salary_text",
@@ -489,7 +524,9 @@ def main(argv=None):
     print(f"after dedup:            {len(clean)}  (removed {len(rows) - len(clean)} duplicates)")
     n_closed = sum(r["is_open"] == "0" for r in clean)
     print(f"closed (not_seen), kept for trends only: {n_closed}")
-    print(f"relevant open data jobs: {len(relevant)}")
+    n_stale = len(open_relevant) - len(relevant)
+    print(f"relevant open data jobs: {len(open_relevant)}  (live {len(relevant)}, stale {STALE_DAYS}+ days {n_stale})")
+    print(f"  agency ads (recruiter / outsourcing): {sum(r['is_agency'] == '1' for r in open_relevant)}")
     by_source = defaultdict(int)
     for r in relevant:
         by_source[r["all_sources"]] += 1

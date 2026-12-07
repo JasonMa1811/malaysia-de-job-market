@@ -87,6 +87,11 @@ def test_seniority(title, expected):
     ("3-5 years of experience in data engineering.", 3),
     ("3+ years of experience (or 5 years of experience without a degree).", 3),   # lowest ask wins
     ("Fresh graduates are welcome to apply.", 0),
+    # SICPA: years come after "experience", in brackets
+    ("Experience in a similar environment (SOC, CERT, CSIRT) including incident response (minimum 3 years)", 3),
+    ("Experience: 8+ years in data platforms.", 8),
+    # the sub-requirement must not win over the main ask
+    ("10+ years of experience in data platforms, with at least 4 years in a leadership role.", 10),
     ("Strong SQL and Python skills.", None),
 ])
 def test_min_years(text, expected):
@@ -128,6 +133,22 @@ def test_degree_of_accuracy_is_not_a_degree():
     ("Own master data management for SKUs.", "Master Data (MDM)", True),
     ("Maintain CI/CD pipelines in GitHub Actions.", "CI/CD", True),
     ("Experience with LLMs and RAG.", "GenAI / LLM", True),
+    # Hytech internal audit analyst: real-time dashboards are BI, not streaming
+    ("Build audit metrics dashboards for real-time monitoring of key control indicators.", "Streaming / Real-time", False),
+    ("Support real-time and batch data replication.", "Streaming / Real-time", True),
+    ("Build Kafka streaming pipelines.", "Streaming / Real-time", True),
 ])
 def test_skills(text, skill, present):
     assert (skill in tj.extract_skills(text)) is present
+
+
+# ---------- agency ads ----------
+@pytest.mark.parametrize("employer, text, expected", [
+    ("Fuku", "About Hytech: a consulting firm...", True),                    # recruiter posting for Hytech
+    ("Agensi Pekerjaan Penta Consultancy Sdn. Bhd", "", True),
+    ("Pulse Consulting Sdn Bhd", "Our client is a regional bank.", True),
+    ("Deloitte SEA", "Advise our clients on data and AI.", False),            # consultancy, not a recruiter
+    ("Experian", "Build PySpark pipelines on AWS.", False),
+])
+def test_agency(employer, text, expected):
+    assert bool(tj.AGENCY_NAME.search(employer) or tj.AGENCY_TEXT.search(text)) is expected

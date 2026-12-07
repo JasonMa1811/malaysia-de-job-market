@@ -33,7 +33,7 @@ JOB_COLUMNS = ["job_uid", "job_title", "employer_name", "role_family", "seniorit
                "job_state", "job_city", "job_employment_type", "job_posted_at_utc", "first_seen_at",
                "salary_min_month", "salary_max_month", "salary_type", "skills", "n_skills",
                "min_years_exp", "min_degree", "master_preferred", "degree_fields", "is_manufacturing",
-               "job_apply_link"]
+               "is_stale", "is_agency", "job_apply_link"]
 
 
 def read_csv(path):
@@ -110,6 +110,9 @@ def main(argv=None):
         "country": cc.upper(),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "open_relevant_jobs": len(jobs),
+        "live_jobs": sum(r.get("is_stale") != "1" for r in jobs),
+        "stale_jobs": sum(r.get("is_stale") == "1" for r in jobs),
+        "agency_jobs": sum(r.get("is_agency") == "1" for r in jobs),
         "full_ads": len(full),
         "employers": len({r["employer_name"].strip().lower() for r in jobs if r["employer_name"]}),
         "with_salary": sum(1 for r in jobs if r["salary_min_month"]),
