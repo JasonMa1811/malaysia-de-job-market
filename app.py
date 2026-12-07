@@ -419,13 +419,13 @@ with tab_skills:
             st.caption("Levels with fewer than 30 ads are rough: one ad moves a share by several points.")
 
 # ---------- requirements ----------
-def range_plot(df, group, order, by_role=False):
+def range_plot(df, group, order, by_role=False, x_max=None, height=None):
     """Middle half (25th-75th percentile) as a line, median as a dot: years asked per group."""
     base = alt.Chart(df).encode(y=alt.Y(f"{group}:N", sort=order, title=None, axis=alt.Axis(labelLimit=200)))
     rule = base.mark_rule(strokeWidth=3, color="#9dc8f7").encode(
         # room on the right for the "6 yrs (n=14)" label after the longest line
         x=alt.X("p25:Q", title="Years of experience asked",
-                scale=alt.Scale(domain=[0, max(10, int(df["p75"].max()) + 4)], nice=False),
+                scale=alt.Scale(domain=[0, x_max or max(10, int(df["p75"].max()) + 4)], nice=False),
                 axis=alt.Axis(tickCount=10, grid=False)), x2="p75:Q")
     color = (alt.Color(f"{group}:N", scale=ROLE_SCALE, legend=None) if by_role else alt.value(BLUE))
     tip = [f"{group}:N", alt.Tooltip("median:Q", title="median yrs"), alt.Tooltip("p25:Q", title="25th pct"),
@@ -433,7 +433,7 @@ def range_plot(df, group, order, by_role=False):
     dot = base.mark_circle(size=140, opacity=1, stroke="white", strokeWidth=2).encode(x="median:Q", color=color,
                                                                                       tooltip=tip)
     text = base.mark_text(align="left", dx=10).encode(x="p75:Q", text=alt.Text("label:N"))   # right of the line
-    return (rule + dot + text).properties(height=alt.Step(30))
+    return (rule + dot + text).properties(height=height or alt.Step(30))
 
 
 def years_by(df, group):
@@ -471,6 +471,7 @@ with tab_req:
         ], "kpi")
         st.write("")
 
+        REQ_H = 170   # same height for both charts in a row, so their axes line up
         left, right = st.columns(2)
         with left:
             st.subheader("Years of experience asked")
@@ -480,11 +481,11 @@ with tab_req:
             bdf["_label"] = bdf["ads"].astype(int).astype(str)
             b = alt.Chart(bdf).encode(
                 y=alt.Y("bucket:N", sort=list(bdf["bucket"]), title=None),
-                x=alt.X("ads:Q", title="Full ads", axis=alt.Axis(grid=False, tickCount=5),
+                x=alt.X("ads:Q", title="Full ads", axis=alt.Axis(grid=False, tickCount=5, tickMinStep=1, format="d"),
                         scale=alt.Scale(domain=[0, max(float(bdf["ads"].max()), 1) * 1.15], nice=False)),
                 tooltip=["bucket", "ads"])
             show((b.mark_bar(color=BLUE, cornerRadiusEnd=4, size=14) + b.mark_text(align="left", dx=4).encode(text="_label:N"))
-                 .properties(height=alt.Step(26)))
+                 .properties(height=REQ_H))
         with right:
             st.subheader("Minimum degree")
             levels = ["Diploma", "Bachelor", "Master", "PhD"]
@@ -497,21 +498,26 @@ with tab_req:
                         scale=alt.Scale(domain=[0, 115], nice=False)),
                 tooltip=["degree", "ads", alt.Tooltip("pct:Q", format=".0f")])
             show((d.mark_bar(color=BLUE, cornerRadiusEnd=4, size=14) + d.mark_text(align="left", dx=4).encode(text="_label:N"))
-                 .properties(height=alt.Step(26)))
+                 .properties(height=REQ_H))
             st.caption(f"{len(sub) - len(edu)} of {len(sub)} full ads don't state a degree.")
 
+        by_r = years_by(full.assign(role=full["role_family"].map(ROLE_LABELS)), "role")
+        by_l = years_by(sub, "seniority")
+        p75s = pd.concat([by_r["p75"], by_l["p75"]])
+        x_max = max(10, int(p75s.max()) + 4) if len(p75s) else 10      # one x range for both charts
+        rng_h = 36 * max(len(by_r), len(by_l), 1)                       # one height for both charts
         left, right = st.columns(2)
         with left:
             st.subheader("Typical years by role")
-            by_r = years_by(full.assign(role=full["role_family"].map(ROLE_LABELS)), "role")
             if len(by_r):
-                show(range_plot(by_r, "role", list(by_r.sort_values("median", ascending=False)["role"]), by_role=True))
+                show(range_plot(by_r, "role", list(by_r.sort_values("median", ascending=False)["role"]), by_role=True,
+                                x_max=x_max, height=rng_h))
                 st.caption("Dot = median, line = middle half of ads. Roles with fewer than 5 ads stating years are hidden.")
         with right:
             st.subheader("Typical years by level")
-            by_l = years_by(sub, "seniority")
             if len(by_l):
-                show(range_plot(by_l, "seniority", [lv for lv in SENIORITY_ORDER if lv in set(by_l["seniority"])]))
+                show(range_plot(by_l, "seniority", [lv for lv in SENIORITY_ORDER if lv in set(by_l["seniority"])],
+                                x_max=x_max, height=rng_h))
                 st.caption(f"{ROLE_LABELS[role_r]}. Levels with fewer than 5 ads stating years are hidden.")
 
         st.subheader("Degree fields asked for")
