@@ -164,18 +164,32 @@ def load_key():
     return json.loads(KEY_FILE.read_text(encoding="utf-8"))["token"].strip()
 
 
-def call(session, path, params):
+def call(session, path, params, soft_too_slow=False):
     for attempt in range(1, 4):
         r = session.get(BASE + path, params=params, timeout=95)
         if r.status_code == 200:
             return r
+        if soft_too_slow and r.status_code == 400 and "too slow" in r.text:
+            return None
         if r.status_code in (429, 503, 504) and attempt < 3:
             wait = int(r.headers.get("Retry-After", 10 * attempt))
             if wait <= 120:
                 print(f"  HTTP {r.status_code}, retry {attempt}/2 in {wait}s")
                 time.sleep(wait)
                 continue
-        raise SystemExit(f"HTTP {r.status_code}: {r.text[:300]}")
+        raise SystemExit(f"HTTP {r.status_code}: {r.text[:600]}")
+
+
+def count_jobs(session, params, queries):
+    """Total matches across the queries, or None when Headcount refuses to count title_advanced
+    ("too slow here without a company filter"). The count is only a safety check, so we can live without it."""
+    total = 0
+    for q in queries:
+        r = call(session, "/v1/jobs/count", {**params, "title_advanced": q}, soft_too_slow=True)
+        if r is None:
+            return None
+        total += r.json()["count"]
+    return total
 
 
 def flatten(job, run_ts, country="MY"):
@@ -269,11 +283,15 @@ def main(argv=None):
     session = requests.Session()
     session.headers["Authorization"] = f"Bearer {load_key()}"
 
-    total = sum(call(session, "/v1/jobs/count", {**base_params, "title_advanced": q}).json()["count"] for q in queries)
-    print(f"Matching {cc} data jobs ({window}): {total}" + (f" across {len(queries)} queries" if len(queries) > 1 else ""))
+    total = count_jobs(session, base_params, queries)
+    if total is None:
+        print(f"Matching {cc} data jobs ({window}): count not available (API: too slow for title_advanced). "
+              f"Using --max-records {args.max_records} as a hard stop while paging.")
+    else:
+        print(f"Matching {cc} data jobs ({window}): {total}" + (f" across {len(queries)} queries" if len(queries) > 1 else ""))
     if args.count_only:
         return
-    if total > args.max_records:
+    if total is not None and total > args.max_records:
         raise SystemExit(f"Count {total} > --max-records {args.max_records}. Raise it if this is expected.")
 
     run_ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -296,6 +314,9 @@ def main(argv=None):
             body = r.json()
             jobs = body.get("data") or []
             records += int(r.headers.get("X-Data-Records-Charged", len(jobs)))
+            if records > args.max_records:   # safety stop when the up-front count wasn't available
+                raise SystemExit(f"Used {records} records, over --max-records {args.max_records}. "
+                                 "Stopped before saving anything; raise the limit if this is expected.")
 
             tag = f"q{qi}_" if len(queries) > 1 else ""
             raw_file = run_dir / f"{cc.lower()}_all_data_roles_{tag}p{page}_{run_ts[11:19].replace(':', '')}.json"
