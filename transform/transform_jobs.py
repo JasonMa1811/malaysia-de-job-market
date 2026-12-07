@@ -235,6 +235,14 @@ def classify(title):
     return "other"
 
 
+def role_family(title, description=""):
+    """classify() by title, then drop gig / AI-training task work posted as data jobs."""
+    role = classify(title)
+    if role in RELEVANT_ROLES and GIG_WORK.search(f"{title}\n{description or ''}"):
+        return "other"
+    return role
+
+
 def seniority(title):
     title = DEGREE_NOTE.sub("", title or "")
     return next((name for name, pattern in SENIORITY_RULES if pattern.search(title)), "Mid")
@@ -358,10 +366,8 @@ def main(argv=None):
     for r in rows:
         r["job_description"] = JUNK.sub("", r["job_description"] or "").strip()
         r["desc_chars"] = str(len(r["job_description"]))
-        r["role_family"] = classify(r["job_title"])
+        r["role_family"] = role_family(r["job_title"], r["job_description"])
         r["seniority"] = seniority(r["job_title"])
-        if r["role_family"] in RELEVANT_ROLES and GIG_WORK.search(f"{r['job_title']}\n{r['job_description']}"):
-            r["role_family"] = "other"   # gig / AI-training task work, not a data job
         r["is_relevant"] = "1" if r["role_family"] in RELEVANT_ROLES else "0"
         is_agg = (r["job_publisher"] or "").strip().lower() in AGGREGATORS
         r["is_summary"] = "1" if is_agg or int(r["desc_chars"]) < SUMMARY_CHARS else "0"
