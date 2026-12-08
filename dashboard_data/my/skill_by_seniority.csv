@@ -37,149 +37,149 @@ Intern/Junior,Streaming / Real-time,concept,1,23,4.3
 Intern/Junior,PostgreSQL,database,1,23,4.3
 Intern/Junior,Redis,database,1,23,4.3
 Intern/Junior,Terraform,devops,1,23,4.3
-Mid,Python,language,132,209,63.2
-Mid,SQL,language,121,209,57.9
-Mid,Data Quality,concept,72,209,34.4
-Mid,Machine Learning,ml_ai,72,209,34.4
-Mid,Power BI,bi,63,209,30.1
-Mid,Data Modelling,concept,61,209,29.2
-Mid,ETL / ELT,concept,61,209,29.2
-Mid,GenAI / LLM,ml_ai,60,209,28.7
-Mid,Azure,cloud,54,209,25.8
-Mid,APIs / REST,concept,48,209,23.0
-Mid,AWS,cloud,43,209,20.6
-Mid,Git,devops,43,209,20.6
-Mid,Data Warehouse,concept,42,209,20.1
-Mid,CI/CD,devops,41,209,19.6
-Mid,Data Governance,concept,39,209,18.7
-Mid,Spark / PySpark,processing,34,209,16.3
-Mid,Excel,bi,34,209,16.3
-Mid,SAP / ERP,business_system,32,209,15.3
-Mid,Databricks,platform,31,209,14.8
-Mid,Statistics,concept,30,209,14.4
-Mid,Tableau,bi,28,209,13.4
-Mid,GCP,cloud,27,209,12.9
-Mid,Docker,devops,26,209,12.4
-Mid,Streaming / Real-time,concept,22,209,10.5
-Mid,Snowflake,platform,21,209,10.0
-Mid,Data Lake / Lakehouse,concept,19,209,9.1
-Mid,BigQuery,platform,18,209,8.6
-Mid,R,language,18,209,8.6
-Mid,Master Data (MDM),concept,17,209,8.1
-Mid,TensorFlow / PyTorch,ml_ai,15,209,7.2
-Mid,Kubernetes,devops,14,209,6.7
-Mid,Oracle,database,13,209,6.2
-Mid,SQL Server,database,12,209,5.7
-Mid,Hadoop,processing,12,209,5.7
-Mid,Airflow,orchestration,11,209,5.3
-Mid,JavaScript / TypeScript,language,11,209,5.3
-Mid,Azure Data Factory,orchestration,11,209,5.3
-Mid,RPA / Power Platform,ml_ai,11,209,5.3
-Mid,Hive / Presto / Trino,processing,11,209,5.3
-Mid,FastAPI,language,11,209,5.3
-Mid,dbt,orchestration,10,209,4.8
-Mid,Looker,bi,10,209,4.8
-Mid,Redshift,platform,9,209,4.3
-Mid,Microsoft Fabric,platform,9,209,4.3
-Mid,CRM,business_system,9,209,4.3
-Mid,Terraform,devops,8,209,3.8
-Mid,Delta Lake,platform,8,209,3.8
-Mid,Kafka,processing,7,209,3.3
-Mid,Azure SQL / Synapse,platform,7,209,3.3
-Mid,NLP,ml_ai,7,209,3.3
-Mid,SSIS,orchestration,6,209,2.9
-Mid,PostgreSQL,database,6,209,2.9
-Mid,SAS,language,6,209,2.9
-Mid,PowerShell,devops,5,209,2.4
-Mid,NoSQL / MongoDB,database,5,209,2.4
-Mid,Scala,language,5,209,2.4
-Mid,Qlik,bi,4,209,1.9
-Mid,Talend,orchestration,4,209,1.9
-Mid,Flink,processing,4,209,1.9
-Mid,Salesforce,business_system,4,209,1.9
-Mid,Elasticsearch,database,4,209,1.9
-Mid,AWS Glue,orchestration,4,209,1.9
-Mid,Java,language,4,209,1.9
-Mid,MLflow,ml_ai,4,209,1.9
-Mid,Redis,database,3,209,1.4
-Mid,DB2,database,3,209,1.4
-Mid,C# / .NET,language,3,209,1.4
-Mid,Google Analytics / GA4,bi,3,209,1.4
-Mid,MySQL / MariaDB,database,3,209,1.4
-Mid,Prefect,orchestration,2,209,1.0
-Mid,Informatica,orchestration,2,209,1.0
-Mid,SAP HANA,database,2,209,1.0
-Mid,Teradata,database,1,209,0.5
-Senior,SQL,language,62,90,68.9
-Senior,Python,language,60,90,66.7
-Senior,Data Quality,concept,35,90,38.9
-Senior,ETL / ELT,concept,34,90,37.8
-Senior,Machine Learning,ml_ai,32,90,35.6
-Senior,Power BI,bi,30,90,33.3
-Senior,Data Modelling,concept,30,90,33.3
-Senior,Data Governance,concept,28,90,31.1
-Senior,Spark / PySpark,processing,26,90,28.9
-Senior,Data Warehouse,concept,26,90,28.9
-Senior,GenAI / LLM,ml_ai,23,90,25.6
-Senior,AWS,cloud,23,90,25.6
-Senior,CI/CD,devops,23,90,25.6
-Senior,Azure,cloud,22,90,24.4
-Senior,Excel,bi,22,90,24.4
-Senior,Statistics,concept,21,90,23.3
-Senior,Tableau,bi,19,90,21.1
-Senior,SAP / ERP,business_system,18,90,20.0
-Senior,Git,devops,17,90,18.9
-Senior,Databricks,platform,17,90,18.9
-Senior,APIs / REST,concept,16,90,17.8
-Senior,GCP,cloud,15,90,16.7
-Senior,Docker,devops,13,90,14.4
-Senior,Data Lake / Lakehouse,concept,13,90,14.4
-Senior,R,language,13,90,14.4
-Senior,Streaming / Real-time,concept,12,90,13.3
-Senior,TensorFlow / PyTorch,ml_ai,11,90,12.2
-Senior,Airflow,orchestration,11,90,12.2
-Senior,Terraform,devops,11,90,12.2
-Senior,Scala,language,10,90,11.1
-Senior,BigQuery,platform,10,90,11.1
-Senior,Delta Lake,platform,9,90,10.0
-Senior,Redshift,platform,9,90,10.0
-Senior,Kubernetes,devops,8,90,8.9
-Senior,Oracle,database,7,90,7.8
-Senior,Kafka,processing,7,90,7.8
-Senior,Looker,bi,7,90,7.8
-Senior,NoSQL / MongoDB,database,7,90,7.8
-Senior,CRM,business_system,6,90,6.7
-Senior,SQL Server,database,6,90,6.7
-Senior,Azure Data Factory,orchestration,6,90,6.7
-Senior,Hive / Presto / Trino,processing,6,90,6.7
-Senior,Master Data (MDM),concept,6,90,6.7
-Senior,Azure SQL / Synapse,platform,5,90,5.6
-Senior,JavaScript / TypeScript,language,5,90,5.6
-Senior,Microsoft Fabric,platform,5,90,5.6
-Senior,RPA / Power Platform,ml_ai,5,90,5.6
-Senior,Hadoop,processing,5,90,5.6
-Senior,FastAPI,language,5,90,5.6
-Senior,Informatica,orchestration,4,90,4.4
-Senior,Snowflake,platform,4,90,4.4
-Senior,Java,language,4,90,4.4
-Senior,dbt,orchestration,4,90,4.4
-Senior,SAP HANA,database,4,90,4.4
-Senior,MLflow,ml_ai,3,90,3.3
-Senior,C# / .NET,language,3,90,3.3
-Senior,Talend,orchestration,2,90,2.2
-Senior,NLP,ml_ai,2,90,2.2
-Senior,Salesforce,business_system,2,90,2.2
-Senior,PostgreSQL,database,2,90,2.2
-Senior,SSIS,orchestration,2,90,2.2
-Senior,SAS,language,2,90,2.2
-Senior,NiFi,orchestration,1,90,1.1
-Senior,Google Analytics / GA4,bi,1,90,1.1
-Senior,Prefect,orchestration,1,90,1.1
-Senior,PowerShell,devops,1,90,1.1
-Senior,Elasticsearch,database,1,90,1.1
-Senior,Teradata,database,1,90,1.1
-Senior,Flink,processing,1,90,1.1
-Senior,Qlik,bi,1,90,1.1
+Mid,Python,language,133,212,62.7
+Mid,SQL,language,123,212,58.0
+Mid,Data Quality,concept,73,212,34.4
+Mid,Machine Learning,ml_ai,73,212,34.4
+Mid,Power BI,bi,63,212,29.7
+Mid,Data Modelling,concept,61,212,28.8
+Mid,ETL / ELT,concept,61,212,28.8
+Mid,GenAI / LLM,ml_ai,61,212,28.8
+Mid,Azure,cloud,54,212,25.5
+Mid,APIs / REST,concept,49,212,23.1
+Mid,Git,devops,44,212,20.8
+Mid,AWS,cloud,43,212,20.3
+Mid,Data Warehouse,concept,43,212,20.3
+Mid,CI/CD,devops,41,212,19.3
+Mid,Data Governance,concept,40,212,18.9
+Mid,Spark / PySpark,processing,34,212,16.0
+Mid,Excel,bi,34,212,16.0
+Mid,SAP / ERP,business_system,32,212,15.1
+Mid,Databricks,platform,31,212,14.6
+Mid,Statistics,concept,30,212,14.2
+Mid,Tableau,bi,28,212,13.2
+Mid,GCP,cloud,27,212,12.7
+Mid,Docker,devops,26,212,12.3
+Mid,Snowflake,platform,22,212,10.4
+Mid,Streaming / Real-time,concept,22,212,10.4
+Mid,Data Lake / Lakehouse,concept,19,212,9.0
+Mid,BigQuery,platform,18,212,8.5
+Mid,R,language,18,212,8.5
+Mid,Master Data (MDM),concept,17,212,8.0
+Mid,TensorFlow / PyTorch,ml_ai,15,212,7.1
+Mid,Kubernetes,devops,14,212,6.6
+Mid,Oracle,database,13,212,6.1
+Mid,Airflow,orchestration,12,212,5.7
+Mid,SQL Server,database,12,212,5.7
+Mid,Hadoop,processing,12,212,5.7
+Mid,dbt,orchestration,11,212,5.2
+Mid,JavaScript / TypeScript,language,11,212,5.2
+Mid,Azure Data Factory,orchestration,11,212,5.2
+Mid,RPA / Power Platform,ml_ai,11,212,5.2
+Mid,Hive / Presto / Trino,processing,11,212,5.2
+Mid,FastAPI,language,11,212,5.2
+Mid,Looker,bi,10,212,4.7
+Mid,Redshift,platform,9,212,4.2
+Mid,Microsoft Fabric,platform,9,212,4.2
+Mid,CRM,business_system,9,212,4.2
+Mid,Terraform,devops,8,212,3.8
+Mid,Delta Lake,platform,8,212,3.8
+Mid,Kafka,processing,7,212,3.3
+Mid,Azure SQL / Synapse,platform,7,212,3.3
+Mid,NLP,ml_ai,7,212,3.3
+Mid,PowerShell,devops,6,212,2.8
+Mid,SSIS,orchestration,6,212,2.8
+Mid,PostgreSQL,database,6,212,2.8
+Mid,SAS,language,6,212,2.8
+Mid,NoSQL / MongoDB,database,5,212,2.4
+Mid,Scala,language,5,212,2.4
+Mid,Qlik,bi,4,212,1.9
+Mid,Talend,orchestration,4,212,1.9
+Mid,Flink,processing,4,212,1.9
+Mid,Salesforce,business_system,4,212,1.9
+Mid,Elasticsearch,database,4,212,1.9
+Mid,AWS Glue,orchestration,4,212,1.9
+Mid,Java,language,4,212,1.9
+Mid,MLflow,ml_ai,4,212,1.9
+Mid,Redis,database,3,212,1.4
+Mid,DB2,database,3,212,1.4
+Mid,C# / .NET,language,3,212,1.4
+Mid,Google Analytics / GA4,bi,3,212,1.4
+Mid,MySQL / MariaDB,database,3,212,1.4
+Mid,Prefect,orchestration,2,212,0.9
+Mid,Informatica,orchestration,2,212,0.9
+Mid,SAP HANA,database,2,212,0.9
+Mid,Teradata,database,1,212,0.5
+Senior,SQL,language,62,89,69.7
+Senior,Python,language,59,89,66.3
+Senior,Data Quality,concept,35,89,39.3
+Senior,ETL / ELT,concept,34,89,38.2
+Senior,Machine Learning,ml_ai,31,89,34.8
+Senior,Power BI,bi,30,89,33.7
+Senior,Data Modelling,concept,30,89,33.7
+Senior,Data Governance,concept,28,89,31.5
+Senior,Spark / PySpark,processing,25,89,28.1
+Senior,Data Warehouse,concept,25,89,28.1
+Senior,GenAI / LLM,ml_ai,22,89,24.7
+Senior,AWS,cloud,22,89,24.7
+Senior,CI/CD,devops,22,89,24.7
+Senior,Excel,bi,22,89,24.7
+Senior,Azure,cloud,21,89,23.6
+Senior,Statistics,concept,20,89,22.5
+Senior,Tableau,bi,19,89,21.3
+Senior,SAP / ERP,business_system,18,89,20.2
+Senior,Git,devops,17,89,19.1
+Senior,Databricks,platform,17,89,19.1
+Senior,APIs / REST,concept,16,89,18.0
+Senior,GCP,cloud,14,89,15.7
+Senior,Data Lake / Lakehouse,concept,13,89,14.6
+Senior,R,language,13,89,14.6
+Senior,Docker,devops,12,89,13.5
+Senior,Streaming / Real-time,concept,11,89,12.4
+Senior,TensorFlow / PyTorch,ml_ai,10,89,11.2
+Senior,Airflow,orchestration,10,89,11.2
+Senior,Scala,language,10,89,11.2
+Senior,Terraform,devops,10,89,11.2
+Senior,Delta Lake,platform,9,89,10.1
+Senior,BigQuery,platform,9,89,10.1
+Senior,Redshift,platform,8,89,9.0
+Senior,Kubernetes,devops,7,89,7.9
+Senior,Oracle,database,7,89,7.9
+Senior,Looker,bi,7,89,7.9
+Senior,NoSQL / MongoDB,database,7,89,7.9
+Senior,CRM,business_system,6,89,6.7
+Senior,SQL Server,database,6,89,6.7
+Senior,Azure Data Factory,orchestration,6,89,6.7
+Senior,Kafka,processing,6,89,6.7
+Senior,Hive / Presto / Trino,processing,6,89,6.7
+Senior,Master Data (MDM),concept,6,89,6.7
+Senior,Azure SQL / Synapse,platform,5,89,5.6
+Senior,JavaScript / TypeScript,language,5,89,5.6
+Senior,Microsoft Fabric,platform,5,89,5.6
+Senior,RPA / Power Platform,ml_ai,5,89,5.6
+Senior,Hadoop,processing,5,89,5.6
+Senior,FastAPI,language,5,89,5.6
+Senior,Informatica,orchestration,4,89,4.5
+Senior,Snowflake,platform,4,89,4.5
+Senior,Java,language,4,89,4.5
+Senior,dbt,orchestration,4,89,4.5
+Senior,SAP HANA,database,4,89,4.5
+Senior,C# / .NET,language,3,89,3.4
+Senior,MLflow,ml_ai,2,89,2.2
+Senior,Talend,orchestration,2,89,2.2
+Senior,NLP,ml_ai,2,89,2.2
+Senior,Salesforce,business_system,2,89,2.2
+Senior,PostgreSQL,database,2,89,2.2
+Senior,SSIS,orchestration,2,89,2.2
+Senior,SAS,language,2,89,2.2
+Senior,NiFi,orchestration,1,89,1.1
+Senior,Google Analytics / GA4,bi,1,89,1.1
+Senior,Prefect,orchestration,1,89,1.1
+Senior,PowerShell,devops,1,89,1.1
+Senior,Elasticsearch,database,1,89,1.1
+Senior,Teradata,database,1,89,1.1
+Senior,Flink,processing,1,89,1.1
+Senior,Qlik,bi,1,89,1.1
 Lead/Principal,SQL,language,23,40,57.5
 Lead/Principal,Data Quality,concept,19,40,47.5
 Lead/Principal,Python,language,18,40,45.0
