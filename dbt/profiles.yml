@@ -1,0 +1,15 @@
+# Used by CI and locally:  dbt build --profiles-dir .
+# Auth comes from Application Default Credentials: in GitHub Actions, google-github-actions/auth
+# sets them from the GCP_SA_KEY secret; locally, run `gcloud auth application-default login`.
+job_market:
+  target: prod
+  outputs:
+    prod:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GOOGLE_CLOUD_PROJECT') }}"
+      dataset: "{{ env_var('BQ_DATASET', 'job_market') }}"
+      location: "{{ env_var('BQ_LOCATION', 'asia-southeast1') }}"
+      threads: 4
+      job_execution_timeout_seconds: 300
+      job_retries: 1

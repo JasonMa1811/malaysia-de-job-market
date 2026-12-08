@@ -1,0 +1,4 @@
+# BigQuery load + dbt (only needed for the warehouse steps)
+google-cloud-bigquery==3.47.1
+dbt-core==1.12.8
+dbt-bigquery==1.12.5

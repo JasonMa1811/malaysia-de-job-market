@@ -12,8 +12,7 @@ and measures which skills are in demand and which are rising.
 (Free hosting puts the app to sleep after ~12 hours without visitors. If you see "This app has gone to sleep",
 click the wake-up button and give it about a minute.)
 
-<!-- Add a screenshot: save it as docs/dashboard.png and uncomment the line below -->
-<!-- ![Dashboard](docs/dashboard.png) -->
+![Dashboard overview](docs/dashboard.png)
 
 ---
 
@@ -48,6 +47,9 @@ flowchart LR
     E --> G[Publish<br/>small tables, no descriptions]
     F --> G
     G --> H[Streamlit dashboard]
+    E --> W[BigQuery raw<br/>load job]
+    W --> M[dbt: staging -> star schema<br/>fct_job_posting, dim_employer,<br/>dim_skill, bridge_job_skill]
+    M -.tests must pass.-> G
     T[Regression tests<br/>pytest] -.must pass.-> C
     S[GitHub Actions<br/>every Monday 09:17 MYT] -.runs.-> T
 ```
@@ -57,6 +59,8 @@ flowchart LR
   that disappear from a full pull as `not_seen` (closed), so history survives across runs.
 - **Gold**: cross-source deduplication, role classification, skill extraction, salary normalisation,
   ad-quality flags (agency, stale).
+- **Warehouse**: gold is loaded into BigQuery and modelled with dbt into a star schema, with 37 data tests.
+  A failed test stops the run before publishing, so a broken week never reaches the dashboard (see below).
 - **CI**: the weekly Action runs the test suite first; if any rule breaks, nothing is published. If JSearch fails
   (e.g. monthly quota used up), the run carries on with Headcount data instead of stopping.
 - **Storage**: code and published tables live in this repo; bronze and silver live in a separate private repo
@@ -110,6 +114,39 @@ the rest go to an ignore list.
 
 ---
 
+## Warehouse (BigQuery + dbt)
+
+Python collects and cleans the ads; SQL owns the model. After the transform step,
+`warehouse/load_bigquery.py` loads the gold tables into a raw BigQuery dataset as-is (all STRING), and dbt
+types, models and tests them:
+
+```
+raw (load job)             staging (views)          marts (tables)
+jobs_clean      ───────►   stg_jobs        ───────► fct_job_posting    one row per deduplicated job ad
+                           stg_job_skills  ──┐      dim_employer       one row per employer (name variants merged)
+skills          ───────►   stg_skills      ──┼────► dim_skill          one row per skill in the dictionary
+                                             └────► bridge_job_skill   job x skill (many-to-many)
+skill_summary   ───────►   stg_skill_summary        mart_skill_demand  skill share of live jobs, per role
+```
+
+- **Staging** casts types, turns `1`/`0` flags into booleans and normalises 30+ spellings of employment type
+  ("Full time", "FULL_TIME", "Full-time, Permanent" ...) into five values.
+- **`fct_job_posting.is_live`** (relevant role, still open, not stale) is the filter behind every dashboard number.
+- **Tests** (37): keys unique and not null, foreign keys between fact, dimensions and bridge, accepted values for
+  role and seniority, and no rows lost in the skill join. Two custom checks:
+  - *Reconciliation*: `mart_skill_demand`, rebuilt in SQL from the star schema, must match the Python
+    pipeline's skill counts exactly, for every role and skill.
+  - *Volume gate*: fail if live jobs drop below 300 (a normal week has about 600), which usually means an API changed.
+- **Freshness**: `dbt source freshness` warns if no new ad has been seen for 8 days, which catches a pipeline
+  that runs green but has quietly stopped finding jobs.
+- Uses only load jobs, views and `CREATE OR REPLACE TABLE`, so it runs in the free BigQuery sandbox.
+
+**Setup (once).** Create a GCP project, a service account with *BigQuery Data Editor* and *BigQuery Job User*,
+and add its JSON key as the `GCP_SA_KEY` Actions secret. Until that secret exists the warehouse steps are skipped
+and the rest of the pipeline runs as before.
+
+---
+
 ## Dashboard
 
 - **Overview**: KPIs, auto-generated key findings, jobs by role, state and employer
@@ -137,6 +174,12 @@ transform/
   transform_jobs.py     silver -> gold: dedup, classify, skills, salary
   skill_trends.py       rising skills + new-term detection
   publish.py            gold -> dashboard_data/ (no descriptions)
+warehouse/
+  load_bigquery.py      gold CSVs -> BigQuery raw dataset
+dbt/
+  models/staging/       sources, typing and cleaning (views)
+  models/marts/         fct_job_posting, dim_employer, dim_skill, bridge_job_skill, mart_skill_demand
+  tests/                reconciliation and volume checks, plus small generic tests
 test/
   test_transform_jobs.py  regression tests for the classification, skill and requirement rules
 run_pipeline.py         runs all steps in order (used by GitHub Actions)
@@ -159,6 +202,17 @@ pip install -r requirements.txt
 python -m pytest -q                 # regression tests
 python run_pipeline.py              # ingest -> transform -> publish
 streamlit run app.py
+```
+
+Warehouse (optional, needs a GCP project):
+
+```bash
+pip install -r requirements-warehouse.txt
+gcloud auth application-default login
+export GOOGLE_CLOUD_PROJECT=your-project-id
+
+python warehouse/load_bigquery.py   # gold -> BigQuery (job_market_raw dataset)
+cd dbt && dbt build --profiles-dir .  # models + tests (job_market dataset)
 ```
 
 Useful options:
@@ -188,4 +242,4 @@ python run_pipeline.py --skip-jsearch                        # save JSearch quot
 
 ## Tech
 
-Python (requests, pandas), Streamlit + Altair, GitHub Actions, Headcount Labs Jobs API, JSearch (RapidAPI).
+Python (requests, pandas), BigQuery, dbt, Streamlit + Altair, GitHub Actions, Headcount Labs Jobs API, JSearch (RapidAPI).

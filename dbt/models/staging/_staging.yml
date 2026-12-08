@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: stg_jobs
+    description: Typed, cleaned job ads. One row per deduplicated job.
+    columns:
+      - name: job_uid
+        data_tests: [unique, not_null]
+      - name: employer_key
+        data_tests: [not_null]
+      - name: first_seen_at
+        description: When the pipeline first saw the ad. Every job has one.
+        data_tests: [not_null]
+      - name: role_family
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [data_engineer, analytics_engineer, bi, data_analyst, data_scientist,
+                         data_leadership, noise, other]
+      - name: seniority
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Intern/Junior, Mid, Senior, Lead/Principal, Manager/Head]
+      - name: employment_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Full-time, Part-time, Contract, Internship, Other]
+
+  - name: stg_skills
+    columns:
+      - name: skill
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests: [not_null]
+
+  - name: stg_job_skills
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [job_uid, skill]

@@ -8,6 +8,9 @@
 #   RAPIDAPI_KEY           JSearch key
 #   HEADCOUNTLABS_API_KEY  Headcount Labs key
 #   DATA_REPO_TOKEN        fine-grained token: Contents read/write on the data repo only
+#   GCP_SA_KEY             (optional) JSON key of a service account with BigQuery Data Editor + Job User.
+#                          If set, gold tables are loaded into BigQuery and modelled + tested with dbt;
+#                          a failed dbt test stops the run before the dashboard is published.
 
 name: Weekly refresh
 
@@ -32,6 +35,9 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      HAS_GCP: ${{ secrets.GCP_SA_KEY != '' }}
+      BQ_LOCATION: asia-southeast1
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -78,6 +84,30 @@ jobs:
           if git diff --cached --quiet; then echo "No data changes"; exit 0; fi
           git commit -m "Weekly data refresh $(date -u +%F)"
           git push
+
+      # ---- warehouse: BigQuery + dbt (skipped until the GCP_SA_KEY secret exists) ----
+      # Runs after bronze + silver are saved, so history is kept even if a data test fails,
+      # and before publishing, so a failed test leaves last week's dashboard in place.
+      - name: Authenticate to Google Cloud
+        if: env.HAS_GCP == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Install warehouse requirements
+        if: env.HAS_GCP == 'true'
+        run: pip install -r requirements-warehouse.txt
+
+      - name: Load gold tables into BigQuery
+        if: env.HAS_GCP == 'true'
+        run: python warehouse/load_bigquery.py
+
+      - name: Build and test dbt models
+        if: env.HAS_GCP == 'true'
+        working-directory: dbt
+        run: |
+          dbt source freshness --profiles-dir .
+          dbt build --profiles-dir .
 
       - name: Publish dashboard data to this repo
         run: |

@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Gold tables from the Python pipeline, loaded as-is (all STRING) by warehouse/load_bigquery.py.
+    schema: "{{ env_var('BQ_RAW_DATASET', 'job_market_raw') }}"
+    tables:
+      - name: jobs_clean
+        description: One row per deduplicated job ad (all role families, open and closed).
+        config:
+          # "When did we last find a brand-new ad?" A normal week adds a few; none for 8+ days
+          # means ingestion has quietly stalled even if every run is green.
+          loaded_at_field: "safe_cast(first_seen_at as timestamp)"
+          freshness:
+            warn_after: {count: 8, period: day}
+            error_after: {count: 15, period: day}
+        columns:
+          - name: job_uid
+            data_tests: [unique, not_null]
+      - name: skill_summary
+        description: Python's own skill-share table, used to reconcile the dbt marts.
+      - name: skills
+        description: The skill dictionary (skill name and category) from transform_jobs.SKILLS.
