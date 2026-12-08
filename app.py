@@ -237,8 +237,13 @@ with tab_over:
         st.caption(f"{len(jobs) - len(stated)} jobs don't state a location and are left out.")
 
     st.subheader("Top hiring employers")
-    by_emp = jobs.groupby("employer_name").size().reset_index(name="jobs").nlargest(12, "jobs")
+    direct = jobs[jobs["is_agency"] == 0]   # recruiters post for clients, so they aren't "hiring" themselves
+    by_emp = direct.groupby("employer_name").size().reset_index(name="jobs").nlargest(12, "jobs")
     show(bar_h(by_emp, "jobs", "employer_name", "Open jobs"))
+    n_agency = int((jobs["is_agency"] == 1).sum())
+    if n_agency:
+        st.caption(f"Recruitment and outsourcing agencies are left out here ({n_agency} ads, "
+                   f"{100 * n_agency / max(len(jobs), 1):.0f}% of jobs): they post on behalf of client companies.")
 
 # ---------- check my skills ----------
 FAMILIES = [f for f in ROLE_LABELS if f != "all" and f in set(summary["role_family"])]
@@ -356,12 +361,16 @@ with tab_skills:
         st.caption("Too few SQL ads for this role to break down.")
 
     st.subheader("Compare roles")
-    st.caption("Top 15 skills overall, % of full ads per role. Darker = asked for more often.")
+    st.caption("Top 15 skills overall, % of full ads per role (number of full ads in brackets). "
+               "Darker = asked for more often. Roles with fewer than 30 ads are rough: one ad moves a cell by several points.")
     top = summary[summary["role_family"] == "all"].nlargest(15, "pct_full_ads")["skill"]
     heat = summary[summary["skill"].isin(top) & (summary["role_family"] != "all")].copy()
-    heat["role"] = heat["role_family"].map(ROLE_LABELS)
+    # put the sample size in each column label so 9 ads don't look as solid as 100
+    n_full = summary.groupby("role_family")["full_ads_in_family"].max()
+    role_n = {f: f"{ROLE_LABELS[f]} ({int(n_full[f])})" for f in ROLE_LABELS if f != "all" and f in n_full}
+    heat["role"] = heat["role_family"].map(role_n)
     base = alt.Chart(heat).encode(
-        x=alt.X("role:N", title=None, sort=[ROLE_LABELS[f] for f in ROLE_LABELS if f != "all"],
+        x=alt.X("role:N", title=None, sort=[role_n[f] for f in ROLE_LABELS if f in role_n],
                 axis=alt.Axis(labelAngle=0)),
         y=alt.Y("skill:N", title=None, sort=list(top)),
     )
