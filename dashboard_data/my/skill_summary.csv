@@ -1,383 +1,377 @@
 role_family,skill,category,jobs_with_skill,jobs_in_family,pct,full_ads_with_skill,full_ads_in_family,pct_full_ads
-all,Python,language,341,643,53.0,264,446,59.2
-all,SQL,language,339,643,52.7,257,446,57.6
-all,Machine Learning,ml_ai,221,643,34.4,165,446,37.0
-all,Data Quality,concept,188,643,29.2,151,446,33.9
-all,Data Modelling,concept,182,643,28.3,136,446,30.5
-all,ETL / ELT,concept,179,643,27.8,130,446,29.1
-all,Power BI,bi,165,643,25.7,124,446,27.8
-all,GenAI / LLM,ml_ai,158,643,24.6,127,446,28.5
-all,Azure,cloud,148,643,23.0,115,446,25.8
-all,Data Governance,concept,139,643,21.6,118,446,26.5
-all,Data Warehouse,concept,131,643,20.4,98,446,22.0
-all,AWS,cloud,125,643,19.4,102,446,22.9
-all,APIs / REST,concept,117,643,18.2,91,446,20.4
-all,Spark / PySpark,processing,108,643,16.8,81,446,18.2
-all,CI/CD,devops,108,643,16.8,92,446,20.6
-all,Databricks,platform,97,643,15.1,77,446,17.3
-all,Excel,bi,94,643,14.6,74,446,16.6
-all,Streaming / Real-time,concept,85,643,13.2,63,446,14.1
-all,Git,devops,82,643,12.8,74,446,16.6
-all,Tableau,bi,82,643,12.8,64,446,14.3
-all,GCP,cloud,82,643,12.8,69,446,15.5
-all,Data Lake / Lakehouse,concept,80,643,12.4,64,446,14.3
-all,SAP / ERP,business_system,74,643,11.5,63,446,14.1
-all,Statistics,concept,74,643,11.5,62,446,13.9
-all,Docker,devops,69,643,10.7,56,446,12.6
-all,Snowflake,platform,55,643,8.6,43,446,9.6
-all,R,language,52,643,8.1,48,446,10.8
-all,Kubernetes,devops,44,643,6.8,34,446,7.6
-all,Airflow,orchestration,41,643,6.4,33,446,7.4
-all,BigQuery,platform,40,643,6.2,36,446,8.1
-all,TensorFlow / PyTorch,ml_ai,39,643,6.1,35,446,7.8
-all,Microsoft Fabric,platform,38,643,5.9,31,446,7.0
-all,Azure Data Factory,orchestration,37,643,5.8,29,446,6.5
-all,Master Data (MDM),concept,36,643,5.6,31,446,7.0
-all,Oracle,database,35,643,5.4,29,446,6.5
-all,Hadoop,processing,34,643,5.3,28,446,6.3
-all,SQL Server,database,32,643,5.0,23,446,5.2
-all,Terraform,devops,32,643,5.0,27,446,6.1
-all,Hive / Presto / Trino,processing,31,643,4.8,23,446,5.2
-all,Kafka,processing,31,643,4.8,22,446,4.9
-all,JavaScript / TypeScript,language,30,643,4.7,24,446,5.4
-all,Java,language,28,643,4.4,15,446,3.4
-all,Redshift,platform,27,643,4.2,22,446,4.9
-all,NoSQL / MongoDB,database,27,643,4.2,22,446,4.9
-all,FastAPI,language,26,643,4.0,21,446,4.7
-all,Scala,language,26,643,4.0,23,446,5.2
-all,Delta Lake,platform,24,643,3.7,21,446,4.7
-all,Azure SQL / Synapse,platform,24,643,3.7,19,446,4.3
-all,RPA / Power Platform,ml_ai,24,643,3.7,21,446,4.7
-all,SAS,language,24,643,3.7,20,446,4.5
-all,dbt,orchestration,23,643,3.6,20,446,4.5
-all,NLP,ml_ai,22,643,3.4,19,446,4.3
-all,CRM,business_system,20,643,3.1,19,446,4.3
-all,Informatica,orchestration,19,643,3.0,15,446,3.4
-all,Looker,bi,19,643,3.0,16,446,3.6
-all,Qlik,bi,17,643,2.6,13,446,2.9
-all,PostgreSQL,database,16,643,2.5,12,446,2.7
-all,SSIS,orchestration,14,643,2.2,10,446,2.2
-all,MLflow,ml_ai,13,643,2.0,11,446,2.5
-all,Talend,orchestration,13,643,2.0,10,446,2.2
-all,Flink,processing,12,643,1.9,6,446,1.3
-all,Salesforce,business_system,11,643,1.7,11,446,2.5
-all,AWS Glue,orchestration,10,643,1.6,8,446,1.8
-all,C# / .NET,language,10,643,1.6,9,446,2.0
-all,Google Analytics / GA4,bi,8,643,1.2,7,446,1.6
-all,Teradata,database,8,643,1.2,6,446,1.3
-all,Elasticsearch,database,8,643,1.2,8,446,1.8
-all,PowerShell,devops,7,643,1.1,5,446,1.1
-all,SAP HANA,database,7,643,1.1,6,446,1.3
-all,MySQL / MariaDB,database,7,643,1.1,6,446,1.3
-all,Redis,database,6,643,0.9,5,446,1.1
-all,NiFi,orchestration,6,643,0.9,4,446,0.9
-all,DB2,database,5,643,0.8,4,446,0.9
-all,Prefect,orchestration,3,643,0.5,3,446,0.7
-analytics_engineer,SQL,language,21,24,87.5,13,16,81.2
-analytics_engineer,Python,language,20,24,83.3,13,16,81.2
-analytics_engineer,Power BI,bi,14,24,58.3,11,16,68.8
-analytics_engineer,Data Modelling,concept,13,24,54.2,10,16,62.5
-analytics_engineer,ETL / ELT,concept,12,24,50.0,8,16,50.0
-analytics_engineer,Data Governance,concept,10,24,41.7,8,16,50.0
-analytics_engineer,Data Quality,concept,10,24,41.7,8,16,50.0
-analytics_engineer,GenAI / LLM,ml_ai,9,24,37.5,5,16,31.2
-analytics_engineer,Databricks,platform,9,24,37.5,8,16,50.0
-analytics_engineer,Microsoft Fabric,platform,9,24,37.5,8,16,50.0
-analytics_engineer,Machine Learning,ml_ai,8,24,33.3,6,16,37.5
-analytics_engineer,Spark / PySpark,processing,8,24,33.3,6,16,37.5
-analytics_engineer,Git,devops,7,24,29.2,6,16,37.5
-analytics_engineer,Data Warehouse,concept,7,24,29.2,6,16,37.5
-analytics_engineer,Data Lake / Lakehouse,concept,7,24,29.2,6,16,37.5
-analytics_engineer,Tableau,bi,6,24,25.0,5,16,31.2
-analytics_engineer,Azure,cloud,6,24,25.0,6,16,37.5
-analytics_engineer,R,language,6,24,25.0,5,16,31.2
-analytics_engineer,APIs / REST,concept,5,24,20.8,3,16,18.8
-analytics_engineer,CI/CD,devops,5,24,20.8,4,16,25.0
-analytics_engineer,RPA / Power Platform,ml_ai,5,24,20.8,4,16,25.0
-analytics_engineer,Azure SQL / Synapse,platform,3,24,12.5,3,16,18.8
-analytics_engineer,SAP / ERP,business_system,3,24,12.5,3,16,18.8
-analytics_engineer,dbt,orchestration,3,24,12.5,2,16,12.5
-analytics_engineer,Snowflake,platform,3,24,12.5,3,16,18.8
-analytics_engineer,Excel,bi,3,24,12.5,2,16,12.5
-analytics_engineer,Docker,devops,2,24,8.3,1,16,6.2
-analytics_engineer,Streaming / Real-time,concept,2,24,8.3,1,16,6.2
-analytics_engineer,TensorFlow / PyTorch,ml_ai,2,24,8.3,1,16,6.2
-analytics_engineer,Azure Data Factory,orchestration,2,24,8.3,2,16,12.5
-analytics_engineer,C# / .NET,language,2,24,8.3,2,16,12.5
-analytics_engineer,JavaScript / TypeScript,language,2,24,8.3,2,16,12.5
-analytics_engineer,Statistics,concept,2,24,8.3,2,16,12.5
-analytics_engineer,Delta Lake,platform,2,24,8.3,2,16,12.5
-analytics_engineer,AWS,cloud,2,24,8.3,2,16,12.5
-analytics_engineer,Kubernetes,devops,1,24,4.2,1,16,6.2
-analytics_engineer,MLflow,ml_ai,1,24,4.2,1,16,6.2
-analytics_engineer,Looker,bi,1,24,4.2,1,16,6.2
-analytics_engineer,Airflow,orchestration,1,24,4.2,1,16,6.2
-analytics_engineer,Qlik,bi,1,24,4.2,1,16,6.2
-analytics_engineer,Flink,processing,1,24,4.2,0,16,0.0
-analytics_engineer,Hive / Presto / Trino,processing,1,24,4.2,0,16,0.0
-analytics_engineer,FastAPI,language,1,24,4.2,0,16,0.0
-analytics_engineer,Hadoop,processing,1,24,4.2,0,16,0.0
-analytics_engineer,Kafka,processing,1,24,4.2,0,16,0.0
-analytics_engineer,Oracle,database,1,24,4.2,1,16,6.2
-analytics_engineer,BigQuery,platform,1,24,4.2,1,16,6.2
-analytics_engineer,NoSQL / MongoDB,database,1,24,4.2,1,16,6.2
-analytics_engineer,Salesforce,business_system,1,24,4.2,1,16,6.2
-bi,Power BI,bi,29,50,58.0,19,32,59.4
-bi,SQL,language,27,50,54.0,19,32,59.4
-bi,Data Modelling,concept,20,50,40.0,13,32,40.6
-bi,Python,language,16,50,32.0,13,32,40.6
-bi,Tableau,bi,14,50,28.0,10,32,31.2
-bi,Excel,bi,12,50,24.0,8,32,25.0
-bi,SAP / ERP,business_system,11,50,22.0,9,32,28.1
-bi,Data Warehouse,concept,10,50,20.0,9,32,28.1
-bi,ETL / ELT,concept,10,50,20.0,6,32,18.8
-bi,Data Quality,concept,8,50,16.0,4,32,12.5
-bi,Data Governance,concept,7,50,14.0,4,32,12.5
-bi,GenAI / LLM,ml_ai,5,50,10.0,4,32,12.5
-bi,Machine Learning,ml_ai,5,50,10.0,4,32,12.5
-bi,Snowflake,platform,5,50,10.0,5,32,15.6
-bi,APIs / REST,concept,4,50,8.0,2,32,6.2
-bi,Java,language,4,50,8.0,1,32,3.1
-bi,Microsoft Fabric,platform,4,50,8.0,3,32,9.4
-bi,R,language,4,50,8.0,3,32,9.4
-bi,Oracle,database,4,50,8.0,3,32,9.4
-bi,Azure,cloud,4,50,8.0,4,32,12.5
-bi,SQL Server,database,3,50,6.0,2,32,6.2
-bi,Statistics,concept,3,50,6.0,2,32,6.2
-bi,Data Lake / Lakehouse,concept,3,50,6.0,2,32,6.2
-bi,dbt,orchestration,3,50,6.0,3,32,9.4
-bi,Streaming / Real-time,concept,3,50,6.0,3,32,9.4
-bi,JavaScript / TypeScript,language,2,50,4.0,0,32,0.0
-bi,SSIS,orchestration,2,50,4.0,1,32,3.1
-bi,BigQuery,platform,2,50,4.0,2,32,6.2
-bi,NoSQL / MongoDB,database,2,50,4.0,1,32,3.1
-bi,Qlik,bi,2,50,4.0,1,32,3.1
-bi,Master Data (MDM),concept,2,50,4.0,1,32,3.1
-bi,Databricks,platform,2,50,4.0,2,32,6.2
-bi,AWS,cloud,2,50,4.0,2,32,6.2
-bi,Azure Data Factory,orchestration,2,50,4.0,2,32,6.2
-bi,Spark / PySpark,processing,1,50,2.0,1,32,3.1
-bi,MySQL / MariaDB,database,1,50,2.0,0,32,0.0
-bi,CRM,business_system,1,50,2.0,0,32,0.0
-bi,Looker,bi,1,50,2.0,1,32,3.1
-bi,Redshift,platform,1,50,2.0,1,32,3.1
-bi,Git,devops,1,50,2.0,1,32,3.1
-bi,CI/CD,devops,1,50,2.0,1,32,3.1
-bi,SAS,language,1,50,2.0,1,32,3.1
-bi,Hive / Presto / Trino,processing,1,50,2.0,1,32,3.1
-bi,GCP,cloud,1,50,2.0,1,32,3.1
-bi,TensorFlow / PyTorch,ml_ai,1,50,2.0,1,32,3.1
-bi,PowerShell,devops,1,50,2.0,1,32,3.1
-bi,RPA / Power Platform,ml_ai,1,50,2.0,1,32,3.1
-bi,Airflow,orchestration,1,50,2.0,1,32,3.1
-bi,Teradata,database,1,50,2.0,1,32,3.1
-data_analyst,SQL,language,75,161,46.6,63,136,46.3
-data_analyst,Excel,bi,67,161,41.6,57,136,41.9
-data_analyst,Power BI,bi,59,161,36.6,48,136,35.3
-data_analyst,Data Quality,concept,59,161,36.6,53,136,39.0
-data_analyst,Python,language,54,161,33.5,46,136,33.8
-data_analyst,Data Governance,concept,39,161,24.2,35,136,25.7
-data_analyst,Tableau,bi,37,161,23.0,31,136,22.8
-data_analyst,SAP / ERP,business_system,37,161,23.0,33,136,24.3
-data_analyst,Data Modelling,concept,32,161,19.9,27,136,19.9
-data_analyst,Master Data (MDM),concept,25,161,15.5,24,136,17.6
-data_analyst,Machine Learning,ml_ai,20,161,12.4,17,136,12.5
-data_analyst,Statistics,concept,19,161,11.8,16,136,11.8
-data_analyst,Data Warehouse,concept,18,161,11.2,16,136,11.8
-data_analyst,ETL / ELT,concept,17,161,10.6,16,136,11.8
-data_analyst,GenAI / LLM,ml_ai,17,161,10.6,16,136,11.8
-data_analyst,R,language,16,161,9.9,15,136,11.0
-data_analyst,Looker,bi,13,161,8.1,10,136,7.4
-data_analyst,GCP,cloud,10,161,6.2,9,136,6.6
-data_analyst,SAS,language,10,161,6.2,10,136,7.4
-data_analyst,Salesforce,business_system,8,161,5.0,8,136,5.9
-data_analyst,RPA / Power Platform,ml_ai,8,161,5.0,6,136,4.4
-data_analyst,CRM,business_system,8,161,5.0,8,136,5.9
-data_analyst,BigQuery,platform,7,161,4.3,7,136,5.1
-data_analyst,Oracle,database,7,161,4.3,6,136,4.4
-data_analyst,Snowflake,platform,6,161,3.7,5,136,3.7
-data_analyst,Azure,cloud,6,161,3.7,4,136,2.9
-data_analyst,Databricks,platform,5,161,3.1,5,136,3.7
-data_analyst,Spark / PySpark,processing,5,161,3.1,5,136,3.7
-data_analyst,AWS,cloud,5,161,3.1,4,136,2.9
-data_analyst,Streaming / Real-time,concept,5,161,3.1,5,136,3.7
-data_analyst,APIs / REST,concept,4,161,2.5,3,136,2.2
-data_analyst,SAP HANA,database,4,161,2.5,4,136,2.9
-data_analyst,Hadoop,processing,4,161,2.5,4,136,2.9
-data_analyst,Hive / Presto / Trino,processing,4,161,2.5,4,136,2.9
-data_analyst,Qlik,bi,4,161,2.5,3,136,2.2
-data_analyst,Informatica,orchestration,4,161,2.5,4,136,2.9
-data_analyst,NLP,ml_ai,3,161,1.9,3,136,2.2
-data_analyst,dbt,orchestration,3,161,1.9,3,136,2.2
-data_analyst,Microsoft Fabric,platform,3,161,1.9,3,136,2.2
-data_analyst,Data Lake / Lakehouse,concept,3,161,1.9,3,136,2.2
-data_analyst,SQL Server,database,3,161,1.9,3,136,2.2
-data_analyst,Airflow,orchestration,3,161,1.9,3,136,2.2
-data_analyst,MySQL / MariaDB,database,2,161,1.2,2,136,1.5
-data_analyst,JavaScript / TypeScript,language,2,161,1.2,2,136,1.5
-data_analyst,SSIS,orchestration,2,161,1.2,2,136,1.5
-data_analyst,Teradata,database,2,161,1.2,2,136,1.5
-data_analyst,Google Analytics / GA4,bi,2,161,1.2,2,136,1.5
-data_analyst,Docker,devops,1,161,0.6,1,136,0.7
-data_analyst,C# / .NET,language,1,161,0.6,1,136,0.7
-data_analyst,Git,devops,1,161,0.6,1,136,0.7
-data_analyst,NoSQL / MongoDB,database,1,161,0.6,1,136,0.7
-data_engineer,SQL,language,129,207,62.3,88,120,73.3
-data_engineer,ETL / ELT,concept,129,207,62.3,90,120,75.0
-data_engineer,Python,language,104,207,50.2,72,120,60.0
-data_engineer,Data Modelling,concept,98,207,47.3,71,120,59.2
-data_engineer,Data Quality,concept,92,207,44.4,70,120,58.3
-data_engineer,Data Warehouse,concept,88,207,42.5,59,120,49.2
-data_engineer,Azure,cloud,82,207,39.6,61,120,50.8
-data_engineer,Spark / PySpark,processing,74,207,35.7,51,120,42.5
-data_engineer,Data Governance,concept,70,207,33.8,61,120,50.8
-data_engineer,AWS,cloud,64,207,30.9,50,120,41.7
-data_engineer,Data Lake / Lakehouse,concept,63,207,30.4,49,120,40.8
-data_engineer,Databricks,platform,62,207,30.0,47,120,39.2
-data_engineer,CI/CD,devops,59,207,28.5,49,120,40.8
-data_engineer,Streaming / Real-time,concept,53,207,25.6,37,120,30.8
-data_engineer,Machine Learning,ml_ai,49,207,23.7,37,120,30.8
-data_engineer,APIs / REST,concept,42,207,20.3,30,120,25.0
-data_engineer,Power BI,bi,42,207,20.3,28,120,23.3
-data_engineer,Git,devops,35,207,16.9,30,120,25.0
-data_engineer,Snowflake,platform,32,207,15.5,21,120,17.5
-data_engineer,GCP,cloud,32,207,15.5,29,120,24.2
-data_engineer,Azure Data Factory,orchestration,31,207,15.0,23,120,19.2
-data_engineer,Airflow,orchestration,29,207,14.0,22,120,18.3
-data_engineer,Terraform,devops,26,207,12.6,22,120,18.3
-data_engineer,Kafka,processing,25,207,12.1,17,120,14.2
-data_engineer,GenAI / LLM,ml_ai,25,207,12.1,18,120,15.0
-data_engineer,Hive / Presto / Trino,processing,23,207,11.1,16,120,13.3
-data_engineer,Scala,language,23,207,11.1,20,120,16.7
-data_engineer,Delta Lake,platform,22,207,10.6,19,120,15.8
-data_engineer,SQL Server,database,22,207,10.6,15,120,12.5
-data_engineer,Redshift,platform,21,207,10.1,16,120,13.3
-data_engineer,Hadoop,processing,21,207,10.1,17,120,14.2
-data_engineer,Microsoft Fabric,platform,21,207,10.1,16,120,13.3
-data_engineer,Oracle,database,20,207,9.7,16,120,13.3
-data_engineer,Azure SQL / Synapse,platform,20,207,9.7,15,120,12.5
-data_engineer,Java,language,18,207,8.7,9,120,7.5
-data_engineer,BigQuery,platform,18,207,8.7,15,120,12.5
-data_engineer,SAP / ERP,business_system,16,207,7.7,11,120,9.2
-data_engineer,Docker,devops,15,207,7.2,13,120,10.8
-data_engineer,Informatica,orchestration,15,207,7.2,11,120,9.2
-data_engineer,NoSQL / MongoDB,database,14,207,6.8,10,120,8.3
-data_engineer,Talend,orchestration,13,207,6.3,10,120,8.3
-data_engineer,dbt,orchestration,13,207,6.3,11,120,9.2
-data_engineer,Kubernetes,devops,11,207,5.3,7,120,5.8
-data_engineer,AWS Glue,orchestration,10,207,4.8,8,120,6.7
-data_engineer,Flink,processing,10,207,4.8,5,120,4.2
-data_engineer,SSIS,orchestration,10,207,4.8,7,120,5.8
-data_engineer,Tableau,bi,8,207,3.9,5,120,4.2
-data_engineer,Qlik,bi,8,207,3.9,6,120,5.0
-data_engineer,PostgreSQL,database,8,207,3.9,5,120,4.2
-data_engineer,Master Data (MDM),concept,8,207,3.9,5,120,4.2
-data_engineer,JavaScript / TypeScript,language,7,207,3.4,4,120,3.3
-data_engineer,NiFi,orchestration,6,207,2.9,4,120,3.3
-data_engineer,SAS,language,6,207,2.9,5,120,4.2
-data_engineer,PowerShell,devops,6,207,2.9,4,120,3.3
-data_engineer,FastAPI,language,5,207,2.4,4,120,3.3
-data_engineer,Teradata,database,5,207,2.4,3,120,2.5
-data_engineer,DB2,database,5,207,2.4,4,120,3.3
-data_engineer,CRM,business_system,4,207,1.9,4,120,3.3
-data_engineer,Google Analytics / GA4,bi,4,207,1.9,3,120,2.5
-data_engineer,Excel,bi,4,207,1.9,2,120,1.7
-data_engineer,Redis,database,3,207,1.4,2,120,1.7
-data_engineer,Prefect,orchestration,3,207,1.4,3,120,2.5
-data_engineer,Salesforce,business_system,2,207,1.0,2,120,1.7
-data_engineer,RPA / Power Platform,ml_ai,2,207,1.0,2,120,1.7
-data_engineer,Looker,bi,2,207,1.0,2,120,1.7
-data_engineer,Elasticsearch,database,2,207,1.0,2,120,1.7
-data_engineer,C# / .NET,language,2,207,1.0,2,120,1.7
-data_engineer,R,language,2,207,1.0,2,120,1.7
-data_engineer,MySQL / MariaDB,database,2,207,1.0,2,120,1.7
-data_engineer,Statistics,concept,2,207,1.0,2,120,1.7
-data_engineer,MLflow,ml_ai,2,207,1.0,2,120,1.7
-data_engineer,TensorFlow / PyTorch,ml_ai,1,207,0.5,1,120,0.8
-data_engineer,SAP HANA,database,1,207,0.5,1,120,0.8
-data_leadership,Data Governance,concept,5,8,62.5,5,8,62.5
-data_leadership,BigQuery,platform,3,8,37.5,3,8,37.5
-data_leadership,Data Quality,concept,3,8,37.5,3,8,37.5
-data_leadership,Databricks,platform,3,8,37.5,3,8,37.5
-data_leadership,Streaming / Real-time,concept,3,8,37.5,3,8,37.5
-data_leadership,GenAI / LLM,ml_ai,3,8,37.5,3,8,37.5
-data_leadership,Machine Learning,ml_ai,3,8,37.5,3,8,37.5
-data_leadership,Data Modelling,concept,2,8,25.0,2,8,25.0
-data_leadership,Python,language,2,8,25.0,2,8,25.0
-data_leadership,SQL,language,2,8,25.0,2,8,25.0
-data_leadership,Data Lake / Lakehouse,concept,2,8,25.0,2,8,25.0
-data_leadership,R,language,2,8,25.0,2,8,25.0
-data_leadership,Snowflake,platform,2,8,25.0,2,8,25.0
-data_leadership,CRM,business_system,1,8,12.5,1,8,12.5
-data_leadership,Google Analytics / GA4,bi,1,8,12.5,1,8,12.5
-data_leadership,SAP / ERP,business_system,1,8,12.5,1,8,12.5
-data_leadership,Hadoop,processing,1,8,12.5,1,8,12.5
-data_leadership,Power BI,bi,1,8,12.5,1,8,12.5
-data_leadership,Qlik,bi,1,8,12.5,1,8,12.5
-data_leadership,SAS,language,1,8,12.5,1,8,12.5
-data_leadership,APIs / REST,concept,1,8,12.5,1,8,12.5
-data_leadership,CI/CD,devops,1,8,12.5,1,8,12.5
-data_leadership,Data Warehouse,concept,1,8,12.5,1,8,12.5
-data_scientist,Python,language,145,193,75.1,118,134,88.1
-data_scientist,Machine Learning,ml_ai,136,193,70.5,98,134,73.1
-data_scientist,GenAI / LLM,ml_ai,99,193,51.3,81,134,60.4
-data_scientist,SQL,language,85,193,44.0,72,134,53.7
-data_scientist,APIs / REST,concept,61,193,31.6,52,134,38.8
-data_scientist,AWS,cloud,52,193,26.9,44,134,32.8
-data_scientist,Docker,devops,51,193,26.4,41,134,30.6
-data_scientist,Azure,cloud,50,193,25.9,40,134,29.9
-data_scientist,Statistics,concept,48,193,24.9,40,134,29.9
-data_scientist,CI/CD,devops,42,193,21.8,37,134,27.6
-data_scientist,GCP,cloud,39,193,20.2,30,134,22.4
-data_scientist,Git,devops,38,193,19.7,36,134,26.9
-data_scientist,TensorFlow / PyTorch,ml_ai,35,193,18.1,32,134,23.9
-data_scientist,Kubernetes,devops,32,193,16.6,26,134,19.4
-data_scientist,R,language,22,193,11.4,21,134,15.7
-data_scientist,Power BI,bi,20,193,10.4,17,134,12.7
-data_scientist,Spark / PySpark,processing,20,193,10.4,18,134,13.4
-data_scientist,FastAPI,language,20,193,10.4,17,134,12.7
-data_scientist,Streaming / Real-time,concept,19,193,9.8,14,134,10.4
-data_scientist,NLP,ml_ai,19,193,9.8,16,134,11.9
-data_scientist,Tableau,bi,17,193,8.8,13,134,9.7
-data_scientist,Data Modelling,concept,17,193,8.8,13,134,9.7
-data_scientist,JavaScript / TypeScript,language,17,193,8.8,16,134,11.9
-data_scientist,Data Quality,concept,16,193,8.3,13,134,9.7
-data_scientist,Databricks,platform,16,193,8.3,12,134,9.0
-data_scientist,ETL / ELT,concept,11,193,5.7,10,134,7.5
-data_scientist,MLflow,ml_ai,10,193,5.2,8,134,6.0
-data_scientist,BigQuery,platform,9,193,4.7,8,134,6.0
-data_scientist,NoSQL / MongoDB,database,9,193,4.7,9,134,6.7
-data_scientist,Excel,bi,8,193,4.1,5,134,3.7
-data_scientist,Data Governance,concept,8,193,4.1,5,134,3.7
-data_scientist,PostgreSQL,database,8,193,4.1,7,134,5.2
-data_scientist,RPA / Power Platform,ml_ai,8,193,4.1,8,134,6.0
-data_scientist,Hadoop,processing,7,193,3.6,6,134,4.5
-data_scientist,Data Warehouse,concept,7,193,3.6,7,134,5.2
-data_scientist,Airflow,orchestration,7,193,3.6,6,134,4.5
-data_scientist,Snowflake,platform,7,193,3.6,7,134,5.2
-data_scientist,SAS,language,6,193,3.1,3,134,2.2
-data_scientist,SAP / ERP,business_system,6,193,3.1,6,134,4.5
-data_scientist,Java,language,6,193,3.1,5,134,3.7
-data_scientist,Elasticsearch,database,6,193,3.1,6,134,4.5
-data_scientist,Terraform,devops,6,193,3.1,5,134,3.7
-data_scientist,CRM,business_system,6,193,3.1,6,134,4.5
-data_scientist,C# / .NET,language,5,193,2.6,4,134,3.0
-data_scientist,Kafka,processing,5,193,2.6,5,134,3.7
-data_scientist,Redshift,platform,5,193,2.6,5,134,3.7
-data_scientist,SQL Server,database,4,193,2.1,3,134,2.2
-data_scientist,Redis,database,3,193,1.6,3,134,2.2
-data_scientist,Oracle,database,3,193,1.6,3,134,2.2
-data_scientist,Scala,language,3,193,1.6,3,134,2.2
-data_scientist,Looker,bi,2,193,1.0,2,134,1.5
-data_scientist,Hive / Presto / Trino,processing,2,193,1.0,2,134,1.5
-data_scientist,SAP HANA,database,2,193,1.0,1,134,0.7
-data_scientist,Azure Data Factory,orchestration,2,193,1.0,2,134,1.5
-data_scientist,Data Lake / Lakehouse,concept,2,193,1.0,2,134,1.5
-data_scientist,MySQL / MariaDB,database,2,193,1.0,2,134,1.5
-data_scientist,Master Data (MDM),concept,1,193,0.5,1,134,0.7
-data_scientist,Google Analytics / GA4,bi,1,193,0.5,1,134,0.7
-data_scientist,Microsoft Fabric,platform,1,193,0.5,1,134,0.7
-data_scientist,Azure SQL / Synapse,platform,1,193,0.5,1,134,0.7
-data_scientist,dbt,orchestration,1,193,0.5,1,134,0.7
-data_scientist,Qlik,bi,1,193,0.5,1,134,0.7
-data_scientist,Flink,processing,1,193,0.5,1,134,0.7
+all,Python,language,309,596,51.8,241,401,60.1
+all,SQL,language,306,596,51.3,234,401,58.4
+all,Machine Learning,ml_ai,198,596,33.2,144,401,35.9
+all,Data Quality,concept,177,596,29.7,146,401,36.4
+all,Data Modelling,concept,164,596,27.5,122,401,30.4
+all,ETL / ELT,concept,163,596,27.3,116,401,28.9
+all,Power BI,bi,153,596,25.7,118,401,29.4
+all,GenAI / LLM,ml_ai,144,596,24.2,116,401,28.9
+all,Azure,cloud,128,596,21.5,100,401,24.9
+all,Data Governance,concept,127,596,21.3,107,401,26.7
+all,Data Warehouse,concept,117,596,19.6,89,401,22.2
+all,AWS,cloud,110,596,18.5,91,401,22.7
+all,APIs / REST,concept,110,596,18.5,86,401,21.4
+all,Spark / PySpark,processing,98,596,16.4,74,401,18.5
+all,CI/CD,devops,98,596,16.4,83,401,20.7
+all,Databricks,platform,92,596,15.4,71,401,17.7
+all,Excel,bi,86,596,14.4,70,401,17.5
+all,Git,devops,77,596,12.9,70,401,17.5
+all,Tableau,bi,71,596,11.9,57,401,14.2
+all,SAP / ERP,business_system,71,596,11.9,60,401,15.0
+all,Statistics,concept,71,596,11.9,60,401,15.0
+all,Data Lake / Lakehouse,concept,69,596,11.6,55,401,13.7
+all,GCP,cloud,67,596,11.2,57,401,14.2
+all,Docker,devops,61,596,10.2,48,401,12.0
+all,Streaming / Real-time,concept,58,596,9.7,43,401,10.7
+all,Snowflake,platform,51,596,8.6,41,401,10.2
+all,R,language,45,596,7.6,41,401,10.2
+all,Airflow,orchestration,38,596,6.4,29,401,7.2
+all,BigQuery,platform,37,596,6.2,34,401,8.5
+all,Kubernetes,devops,36,596,6.0,26,401,6.5
+all,TensorFlow / PyTorch,ml_ai,34,596,5.7,31,401,7.7
+all,Microsoft Fabric,platform,34,596,5.7,27,401,6.7
+all,Master Data (MDM),concept,34,596,5.7,29,401,7.2
+all,Oracle,database,32,596,5.4,24,401,6.0
+all,Azure Data Factory,orchestration,32,596,5.4,25,401,6.2
+all,Hadoop,processing,32,596,5.4,24,401,6.0
+all,Hive / Presto / Trino,processing,28,596,4.7,21,401,5.2
+all,SQL Server,database,28,596,4.7,19,401,4.7
+all,Kafka,processing,28,596,4.7,19,401,4.7
+all,Terraform,devops,27,596,4.5,23,401,5.7
+all,Redshift,platform,26,596,4.4,21,401,5.2
+all,Java,language,26,596,4.4,13,401,3.2
+all,JavaScript / TypeScript,language,24,596,4.0,19,401,4.7
+all,Delta Lake,platform,24,596,4.0,21,401,5.2
+all,FastAPI,language,24,596,4.0,18,401,4.5
+all,NoSQL / MongoDB,database,23,596,3.9,18,401,4.5
+all,Scala,language,23,596,3.9,20,401,5.0
+all,SAS,language,22,596,3.7,18,401,4.5
+all,CRM,business_system,21,596,3.5,20,401,5.0
+all,RPA / Power Platform,ml_ai,21,596,3.5,21,401,5.2
+all,dbt,orchestration,20,596,3.4,17,401,4.2
+all,Azure SQL / Synapse,platform,19,596,3.2,16,401,4.0
+all,Looker,bi,19,596,3.2,18,401,4.5
+all,Informatica,orchestration,16,596,2.7,11,401,2.7
+all,Qlik,bi,16,596,2.7,12,401,3.0
+all,NLP,ml_ai,15,596,2.5,12,401,3.0
+all,PostgreSQL,database,14,596,2.3,10,401,2.5
+all,SSIS,orchestration,12,596,2.0,8,401,2.0
+all,MLflow,ml_ai,11,596,1.8,9,401,2.2
+all,Flink,processing,11,596,1.8,7,401,1.7
+all,AWS Glue,orchestration,10,596,1.7,7,401,1.7
+all,Salesforce,business_system,10,596,1.7,10,401,2.5
+all,C# / .NET,language,9,596,1.5,8,401,2.0
+all,Talend,orchestration,9,596,1.5,7,401,1.7
+all,PowerShell,devops,8,596,1.3,7,401,1.7
+all,Teradata,database,7,596,1.2,5,401,1.2
+all,SAP HANA,database,7,596,1.2,7,401,1.7
+all,Google Analytics / GA4,bi,5,596,0.8,5,401,1.2
+all,Elasticsearch,database,5,596,0.8,5,401,1.2
+all,Redis,database,4,596,0.7,4,401,1.0
+all,NiFi,orchestration,4,596,0.7,1,401,0.2
+all,DB2,database,4,596,0.7,3,401,0.7
+all,MySQL / MariaDB,database,4,596,0.7,3,401,0.7
+all,Prefect,orchestration,3,596,0.5,3,401,0.7
+analytics_engineer,SQL,language,21,23,91.3,15,17,88.2
+analytics_engineer,Python,language,19,23,82.6,14,17,82.4
+analytics_engineer,Power BI,bi,13,23,56.5,11,17,64.7
+analytics_engineer,Data Modelling,concept,13,23,56.5,11,17,64.7
+analytics_engineer,ETL / ELT,concept,11,23,47.8,8,17,47.1
+analytics_engineer,Data Quality,concept,10,23,43.5,9,17,52.9
+analytics_engineer,GenAI / LLM,ml_ai,9,23,39.1,7,17,41.2
+analytics_engineer,Data Governance,concept,9,23,39.1,8,17,47.1
+analytics_engineer,Databricks,platform,9,23,39.1,8,17,47.1
+analytics_engineer,Machine Learning,ml_ai,8,23,34.8,6,17,35.3
+analytics_engineer,Spark / PySpark,processing,8,23,34.8,7,17,41.2
+analytics_engineer,Microsoft Fabric,platform,8,23,34.8,8,17,47.1
+analytics_engineer,Data Warehouse,concept,8,23,34.8,7,17,41.2
+analytics_engineer,Git,devops,7,23,30.4,6,17,35.3
+analytics_engineer,Tableau,bi,6,23,26.1,5,17,29.4
+analytics_engineer,Azure,cloud,6,23,26.1,6,17,35.3
+analytics_engineer,Data Lake / Lakehouse,concept,6,23,26.1,6,17,35.3
+analytics_engineer,APIs / REST,concept,5,23,21.7,4,17,23.5
+analytics_engineer,CI/CD,devops,5,23,21.7,5,17,29.4
+analytics_engineer,R,language,5,23,21.7,5,17,29.4
+analytics_engineer,RPA / Power Platform,ml_ai,4,23,17.4,4,17,23.5
+analytics_engineer,dbt,orchestration,4,23,17.4,3,17,17.6
+analytics_engineer,Azure SQL / Synapse,platform,3,23,13.0,3,17,17.6
+analytics_engineer,SAP / ERP,business_system,3,23,13.0,3,17,17.6
+analytics_engineer,Snowflake,platform,3,23,13.0,3,17,17.6
+analytics_engineer,Docker,devops,2,23,8.7,1,17,5.9
+analytics_engineer,Streaming / Real-time,concept,2,23,8.7,2,17,11.8
+analytics_engineer,TensorFlow / PyTorch,ml_ai,2,23,8.7,1,17,5.9
+analytics_engineer,Azure Data Factory,orchestration,2,23,8.7,2,17,11.8
+analytics_engineer,C# / .NET,language,2,23,8.7,2,17,11.8
+analytics_engineer,JavaScript / TypeScript,language,2,23,8.7,2,17,11.8
+analytics_engineer,Statistics,concept,2,23,8.7,2,17,11.8
+analytics_engineer,Delta Lake,platform,2,23,8.7,2,17,11.8
+analytics_engineer,AWS,cloud,2,23,8.7,2,17,11.8
+analytics_engineer,Excel,bi,2,23,8.7,2,17,11.8
+analytics_engineer,Kubernetes,devops,1,23,4.3,1,17,5.9
+analytics_engineer,MLflow,ml_ai,1,23,4.3,1,17,5.9
+analytics_engineer,Looker,bi,1,23,4.3,1,17,5.9
+analytics_engineer,Airflow,orchestration,1,23,4.3,1,17,5.9
+analytics_engineer,Qlik,bi,1,23,4.3,1,17,5.9
+analytics_engineer,Flink,processing,1,23,4.3,1,17,5.9
+analytics_engineer,Hive / Presto / Trino,processing,1,23,4.3,1,17,5.9
+analytics_engineer,FastAPI,language,1,23,4.3,0,17,0.0
+analytics_engineer,Hadoop,processing,1,23,4.3,0,17,0.0
+analytics_engineer,Kafka,processing,1,23,4.3,0,17,0.0
+analytics_engineer,Oracle,database,1,23,4.3,1,17,5.9
+analytics_engineer,BigQuery,platform,1,23,4.3,1,17,5.9
+analytics_engineer,NoSQL / MongoDB,database,1,23,4.3,1,17,5.9
+analytics_engineer,Salesforce,business_system,1,23,4.3,1,17,5.9
+bi,Power BI,bi,28,51,54.9,16,29,55.2
+bi,SQL,language,26,51,51.0,17,29,58.6
+bi,Data Modelling,concept,20,51,39.2,11,29,37.9
+bi,Python,language,14,51,27.5,11,29,37.9
+bi,Excel,bi,12,51,23.5,8,29,27.6
+bi,Tableau,bi,12,51,23.5,8,29,27.6
+bi,SAP / ERP,business_system,12,51,23.5,9,29,31.0
+bi,ETL / ELT,concept,10,51,19.6,6,29,20.7
+bi,Data Warehouse,concept,9,51,17.6,7,29,24.1
+bi,Data Quality,concept,8,51,15.7,4,29,13.8
+bi,Data Governance,concept,6,51,11.8,2,29,6.9
+bi,GenAI / LLM,ml_ai,5,51,9.8,4,29,13.8
+bi,Machine Learning,ml_ai,5,51,9.8,4,29,13.8
+bi,Microsoft Fabric,platform,5,51,9.8,3,29,10.3
+bi,APIs / REST,concept,4,51,7.8,2,29,6.9
+bi,Java,language,4,51,7.8,1,29,3.4
+bi,SQL Server,database,4,51,7.8,2,29,6.9
+bi,R,language,4,51,7.8,3,29,10.3
+bi,Oracle,database,4,51,7.8,3,29,10.3
+bi,Snowflake,platform,4,51,7.8,4,29,13.8
+bi,SSIS,orchestration,3,51,5.9,1,29,3.4
+bi,Statistics,concept,3,51,5.9,2,29,6.9
+bi,Azure,cloud,3,51,5.9,3,29,10.3
+bi,JavaScript / TypeScript,language,2,51,3.9,0,29,0.0
+bi,BigQuery,platform,2,51,3.9,2,29,6.9
+bi,Data Lake / Lakehouse,concept,2,51,3.9,1,29,3.4
+bi,NoSQL / MongoDB,database,2,51,3.9,1,29,3.4
+bi,Qlik,bi,2,51,3.9,1,29,3.4
+bi,Databricks,platform,2,51,3.9,2,29,6.9
+bi,AWS,cloud,2,51,3.9,2,29,6.9
+bi,Azure Data Factory,orchestration,2,51,3.9,2,29,6.9
+bi,Spark / PySpark,processing,1,51,2.0,1,29,3.4
+bi,MySQL / MariaDB,database,1,51,2.0,0,29,0.0
+bi,CRM,business_system,1,51,2.0,0,29,0.0
+bi,Looker,bi,1,51,2.0,1,29,3.4
+bi,Redshift,platform,1,51,2.0,1,29,3.4
+bi,Master Data (MDM),concept,1,51,2.0,0,29,0.0
+bi,dbt,orchestration,1,51,2.0,1,29,3.4
+bi,Git,devops,1,51,2.0,1,29,3.4
+bi,CI/CD,devops,1,51,2.0,1,29,3.4
+bi,SAS,language,1,51,2.0,1,29,3.4
+bi,Hive / Presto / Trino,processing,1,51,2.0,1,29,3.4
+bi,GCP,cloud,1,51,2.0,1,29,3.4
+bi,Streaming / Real-time,concept,1,51,2.0,1,29,3.4
+bi,TensorFlow / PyTorch,ml_ai,1,51,2.0,1,29,3.4
+bi,PowerShell,devops,1,51,2.0,1,29,3.4
+bi,RPA / Power Platform,ml_ai,1,51,2.0,1,29,3.4
+bi,Teradata,database,1,51,2.0,1,29,3.4
+data_analyst,SQL,language,66,141,46.8,57,120,47.5
+data_analyst,Excel,bi,61,141,43.3,53,120,44.2
+data_analyst,Power BI,bi,53,141,37.6,46,120,38.3
+data_analyst,Data Quality,concept,52,141,36.9,49,120,40.8
+data_analyst,Python,language,46,141,32.6,41,120,34.2
+data_analyst,SAP / ERP,business_system,33,141,23.4,30,120,25.0
+data_analyst,Data Governance,concept,33,141,23.4,31,120,25.8
+data_analyst,Tableau,bi,31,141,22.0,28,120,23.3
+data_analyst,Data Modelling,concept,28,141,19.9,25,120,20.8
+data_analyst,Master Data (MDM),concept,23,141,16.3,22,120,18.3
+data_analyst,Statistics,concept,19,141,13.5,17,120,14.2
+data_analyst,Data Warehouse,concept,17,141,12.1,16,120,13.3
+data_analyst,Machine Learning,ml_ai,17,141,12.1,15,120,12.5
+data_analyst,ETL / ELT,concept,15,141,10.6,14,120,11.7
+data_analyst,R,language,15,141,10.6,14,120,11.7
+data_analyst,GenAI / LLM,ml_ai,13,141,9.2,13,120,10.8
+data_analyst,Looker,bi,13,141,9.2,12,120,10.0
+data_analyst,GCP,cloud,10,141,7.1,10,120,8.3
+data_analyst,SAS,language,10,141,7.1,10,120,8.3
+data_analyst,CRM,business_system,8,141,5.7,8,120,6.7
+data_analyst,Salesforce,business_system,7,141,5.0,7,120,5.8
+data_analyst,BigQuery,platform,7,141,5.0,7,120,5.8
+data_analyst,RPA / Power Platform,ml_ai,6,141,4.3,6,120,5.0
+data_analyst,Azure,cloud,6,141,4.3,5,120,4.2
+data_analyst,Oracle,database,6,141,4.3,5,120,4.2
+data_analyst,Snowflake,platform,5,141,3.5,5,120,4.2
+data_analyst,Databricks,platform,5,141,3.5,5,120,4.2
+data_analyst,Spark / PySpark,processing,5,141,3.5,5,120,4.2
+data_analyst,AWS,cloud,5,141,3.5,5,120,4.2
+data_analyst,SAP HANA,database,4,141,2.8,4,120,3.3
+data_analyst,Qlik,bi,4,141,2.8,3,120,2.5
+data_analyst,APIs / REST,concept,3,141,2.1,3,120,2.5
+data_analyst,Hadoop,processing,3,141,2.1,3,120,2.5
+data_analyst,Hive / Presto / Trino,processing,3,141,2.1,3,120,2.5
+data_analyst,dbt,orchestration,3,141,2.1,3,120,2.5
+data_analyst,Microsoft Fabric,platform,3,141,2.1,3,120,2.5
+data_analyst,Data Lake / Lakehouse,concept,3,141,2.1,3,120,2.5
+data_analyst,Informatica,orchestration,3,141,2.1,3,120,2.5
+data_analyst,Airflow,orchestration,3,141,2.1,3,120,2.5
+data_analyst,MySQL / MariaDB,database,2,141,1.4,2,120,1.7
+data_analyst,SQL Server,database,2,141,1.4,2,120,1.7
+data_analyst,JavaScript / TypeScript,language,2,141,1.4,2,120,1.7
+data_analyst,NLP,ml_ai,1,141,0.7,1,120,0.8
+data_analyst,Docker,devops,1,141,0.7,1,120,0.8
+data_analyst,SSIS,orchestration,1,141,0.7,1,120,0.8
+data_analyst,C# / .NET,language,1,141,0.7,1,120,0.8
+data_analyst,Teradata,database,1,141,0.7,1,120,0.8
+data_analyst,Google Analytics / GA4,bi,1,141,0.7,1,120,0.8
+data_analyst,Git,devops,1,141,0.7,1,120,0.8
+data_analyst,NoSQL / MongoDB,database,1,141,0.7,1,120,0.8
+data_engineer,ETL / ELT,concept,119,193,61.7,80,106,75.5
+data_engineer,SQL,language,117,193,60.6,79,106,74.5
+data_engineer,Python,language,97,193,50.3,67,106,63.2
+data_engineer,Data Modelling,concept,88,193,45.6,63,106,59.4
+data_engineer,Data Quality,concept,88,193,45.6,66,106,62.3
+data_engineer,Data Warehouse,concept,77,193,39.9,53,106,50.0
+data_engineer,Azure,cloud,73,193,37.8,54,106,50.9
+data_engineer,Spark / PySpark,processing,67,193,34.7,45,106,42.5
+data_engineer,Data Governance,concept,65,193,33.7,55,106,51.9
+data_engineer,Databricks,platform,60,193,31.1,43,106,40.6
+data_engineer,AWS,cloud,57,193,29.5,45,106,42.5
+data_engineer,CI/CD,devops,55,193,28.5,45,106,42.5
+data_engineer,Data Lake / Lakehouse,concept,55,193,28.5,42,106,39.6
+data_engineer,Streaming / Real-time,concept,46,193,23.8,32,106,30.2
+data_engineer,APIs / REST,concept,42,193,21.8,29,106,27.4
+data_engineer,Machine Learning,ml_ai,39,193,20.2,27,106,25.5
+data_engineer,Power BI,bi,39,193,20.2,26,106,24.5
+data_engineer,Git,devops,33,193,17.1,29,106,27.4
+data_engineer,Snowflake,platform,31,193,16.1,21,106,19.8
+data_engineer,Airflow,orchestration,29,193,15.0,21,106,19.8
+data_engineer,Azure Data Factory,orchestration,27,193,14.0,20,106,18.9
+data_engineer,GCP,cloud,25,193,13.0,23,106,21.7
+data_engineer,GenAI / LLM,ml_ai,24,193,12.4,17,106,16.0
+data_engineer,Terraform,devops,23,193,11.9,20,106,18.9
+data_engineer,Delta Lake,platform,22,193,11.4,19,106,17.9
+data_engineer,Kafka,processing,22,193,11.4,14,106,13.2
+data_engineer,Hive / Presto / Trino,processing,21,193,10.9,14,106,13.2
+data_engineer,Redshift,platform,21,193,10.9,16,106,15.1
+data_engineer,Hadoop,processing,21,193,10.9,14,106,13.2
+data_engineer,Scala,language,20,193,10.4,17,106,16.0
+data_engineer,Oracle,database,19,193,9.8,13,106,12.3
+data_engineer,SQL Server,database,19,193,9.8,13,106,12.3
+data_engineer,Microsoft Fabric,platform,17,193,8.8,12,106,11.3
+data_engineer,Java,language,16,193,8.3,7,106,6.6
+data_engineer,BigQuery,platform,16,193,8.3,14,106,13.2
+data_engineer,Azure SQL / Synapse,platform,16,193,8.3,13,106,12.3
+data_engineer,SAP / ERP,business_system,15,193,7.8,10,106,9.4
+data_engineer,Docker,devops,14,193,7.3,11,106,10.4
+data_engineer,Informatica,orchestration,13,193,6.7,8,106,7.5
+data_engineer,NoSQL / MongoDB,database,12,193,6.2,8,106,7.5
+data_engineer,dbt,orchestration,12,193,6.2,10,106,9.4
+data_engineer,AWS Glue,orchestration,10,193,5.2,7,106,6.6
+data_engineer,Kubernetes,devops,10,193,5.2,5,106,4.7
+data_engineer,Talend,orchestration,9,193,4.7,7,106,6.6
+data_engineer,Flink,processing,9,193,4.7,5,106,4.7
+data_engineer,PostgreSQL,database,8,193,4.1,5,106,4.7
+data_engineer,Master Data (MDM),concept,8,193,4.1,5,106,4.7
+data_engineer,SSIS,orchestration,8,193,4.1,6,106,5.7
+data_engineer,Tableau,bi,7,193,3.6,4,106,3.8
+data_engineer,Qlik,bi,7,193,3.6,5,106,4.7
+data_engineer,PowerShell,devops,7,193,3.6,6,106,5.7
+data_engineer,FastAPI,language,6,193,3.1,4,106,3.8
+data_engineer,SAS,language,6,193,3.1,5,106,4.7
+data_engineer,JavaScript / TypeScript,language,5,193,2.6,2,106,1.9
+data_engineer,Teradata,database,5,193,2.6,3,106,2.8
+data_engineer,CRM,business_system,4,193,2.1,4,106,3.8
+data_engineer,NiFi,orchestration,4,193,2.1,1,106,0.9
+data_engineer,DB2,database,4,193,2.1,3,106,2.8
+data_engineer,Prefect,orchestration,3,193,1.6,3,106,2.8
+data_engineer,Excel,bi,3,193,1.6,1,106,0.9
+data_engineer,Redis,database,2,193,1.0,2,106,1.9
+data_engineer,Salesforce,business_system,2,193,1.0,2,106,1.9
+data_engineer,RPA / Power Platform,ml_ai,2,193,1.0,2,106,1.9
+data_engineer,Google Analytics / GA4,bi,2,193,1.0,2,106,1.9
+data_engineer,Looker,bi,2,193,1.0,2,106,1.9
+data_engineer,C# / .NET,language,2,193,1.0,2,106,1.9
+data_engineer,MLflow,ml_ai,2,193,1.0,2,106,1.9
+data_engineer,Elasticsearch,database,1,193,0.5,1,106,0.9
+data_engineer,R,language,1,193,0.5,1,106,0.9
+data_engineer,MySQL / MariaDB,database,1,193,0.5,1,106,0.9
+data_engineer,Statistics,concept,1,193,0.5,1,106,0.9
+data_engineer,SAP HANA,database,1,193,0.5,1,106,0.9
+data_leadership,Data Governance,concept,7,10,70.0,6,9,66.7
+data_leadership,Data Quality,concept,4,10,40.0,4,9,44.4
+data_leadership,BigQuery,platform,3,10,30.0,3,9,33.3
+data_leadership,Databricks,platform,3,10,30.0,3,9,33.3
+data_leadership,GenAI / LLM,ml_ai,3,10,30.0,3,9,33.3
+data_leadership,Machine Learning,ml_ai,3,10,30.0,3,9,33.3
+data_leadership,CRM,business_system,2,10,20.0,2,9,22.2
+data_leadership,Data Modelling,concept,2,10,20.0,2,9,22.2
+data_leadership,Python,language,2,10,20.0,2,9,22.2
+data_leadership,SQL,language,2,10,20.0,2,9,22.2
+data_leadership,Data Lake / Lakehouse,concept,2,10,20.0,2,9,22.2
+data_leadership,R,language,2,10,20.0,2,9,22.2
+data_leadership,SAP / ERP,business_system,2,10,20.0,2,9,22.2
+data_leadership,Snowflake,platform,2,10,20.0,2,9,22.2
+data_leadership,Google Analytics / GA4,bi,1,10,10.0,1,9,11.1
+data_leadership,Hadoop,processing,1,10,10.0,1,9,11.1
+data_leadership,Power BI,bi,1,10,10.0,1,9,11.1
+data_leadership,Qlik,bi,1,10,10.0,1,9,11.1
+data_leadership,SAS,language,1,10,10.0,1,9,11.1
+data_leadership,APIs / REST,concept,1,10,10.0,1,9,11.1
+data_leadership,CI/CD,devops,1,10,10.0,1,9,11.1
+data_leadership,Data Warehouse,concept,1,10,10.0,1,9,11.1
+data_leadership,Master Data (MDM),concept,1,10,10.0,1,9,11.1
+data_scientist,Python,language,131,178,73.6,106,120,88.3
+data_scientist,Machine Learning,ml_ai,126,178,70.8,89,120,74.2
+data_scientist,GenAI / LLM,ml_ai,90,178,50.6,72,120,60.0
+data_scientist,SQL,language,74,178,41.6,64,120,53.3
+data_scientist,APIs / REST,concept,55,178,30.9,47,120,39.2
+data_scientist,Statistics,concept,46,178,25.8,38,120,31.7
+data_scientist,AWS,cloud,44,178,24.7,37,120,30.8
+data_scientist,Docker,devops,44,178,24.7,35,120,29.2
+data_scientist,Azure,cloud,40,178,22.5,32,120,26.7
+data_scientist,CI/CD,devops,36,178,20.2,31,120,25.8
+data_scientist,Git,devops,35,178,19.7,33,120,27.5
+data_scientist,GCP,cloud,31,178,17.4,23,120,19.2
+data_scientist,TensorFlow / PyTorch,ml_ai,31,178,17.4,29,120,24.2
+data_scientist,Kubernetes,devops,25,178,14.0,20,120,16.7
+data_scientist,Power BI,bi,19,178,10.7,18,120,15.0
+data_scientist,R,language,18,178,10.1,16,120,13.3
+data_scientist,Spark / PySpark,processing,17,178,9.6,16,120,13.3
+data_scientist,FastAPI,language,17,178,9.6,14,120,11.7
+data_scientist,Data Quality,concept,15,178,8.4,14,120,11.7
+data_scientist,Tableau,bi,15,178,8.4,12,120,10.0
+data_scientist,NLP,ml_ai,14,178,7.9,11,120,9.2
+data_scientist,Data Modelling,concept,13,178,7.3,10,120,8.3
+data_scientist,Databricks,platform,13,178,7.3,10,120,8.3
+data_scientist,JavaScript / TypeScript,language,13,178,7.3,13,120,10.8
+data_scientist,Streaming / Real-time,concept,9,178,5.1,8,120,6.7
+data_scientist,Excel,bi,8,178,4.5,6,120,5.0
+data_scientist,BigQuery,platform,8,178,4.5,7,120,5.8
+data_scientist,MLflow,ml_ai,8,178,4.5,6,120,5.0
+data_scientist,RPA / Power Platform,ml_ai,8,178,4.5,8,120,6.7
+data_scientist,ETL / ELT,concept,8,178,4.5,8,120,6.7
+data_scientist,Data Governance,concept,7,178,3.9,5,120,4.2
+data_scientist,NoSQL / MongoDB,database,7,178,3.9,7,120,5.8
+data_scientist,Hadoop,processing,6,178,3.4,6,120,5.0
+data_scientist,SAP / ERP,business_system,6,178,3.4,6,120,5.0
+data_scientist,Java,language,6,178,3.4,5,120,4.2
+data_scientist,PostgreSQL,database,6,178,3.4,5,120,4.2
+data_scientist,Snowflake,platform,6,178,3.4,6,120,5.0
+data_scientist,CRM,business_system,6,178,3.4,6,120,5.0
+data_scientist,Data Warehouse,concept,5,178,2.8,5,120,4.2
+data_scientist,Airflow,orchestration,5,178,2.8,4,120,3.3
+data_scientist,Kafka,processing,5,178,2.8,5,120,4.2
+data_scientist,SAS,language,4,178,2.2,1,120,0.8
+data_scientist,C# / .NET,language,4,178,2.2,3,120,2.5
+data_scientist,Elasticsearch,database,4,178,2.2,4,120,3.3
+data_scientist,Terraform,devops,4,178,2.2,3,120,2.5
+data_scientist,Redshift,platform,4,178,2.2,4,120,3.3
+data_scientist,SQL Server,database,3,178,1.7,2,120,1.7
+data_scientist,Scala,language,3,178,1.7,3,120,2.5
+data_scientist,Looker,bi,2,178,1.1,2,120,1.7
+data_scientist,Hive / Presto / Trino,processing,2,178,1.1,2,120,1.7
+data_scientist,SAP HANA,database,2,178,1.1,2,120,1.7
+data_scientist,Redis,database,2,178,1.1,2,120,1.7
+data_scientist,Oracle,database,2,178,1.1,2,120,1.7
+data_scientist,Master Data (MDM),concept,1,178,0.6,1,120,0.8
+data_scientist,Azure Data Factory,orchestration,1,178,0.6,1,120,0.8
+data_scientist,Google Analytics / GA4,bi,1,178,0.6,1,120,0.8
+data_scientist,Microsoft Fabric,platform,1,178,0.6,1,120,0.8
+data_scientist,Qlik,bi,1,178,0.6,1,120,0.8
+data_scientist,Flink,processing,1,178,0.6,1,120,0.8
+data_scientist,Data Lake / Lakehouse,concept,1,178,0.6,1,120,0.8

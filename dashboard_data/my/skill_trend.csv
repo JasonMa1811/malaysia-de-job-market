@@ -1,170 +1,169 @@
 role_family,skill,category,recent_ads,recent_pct,baseline_ads,baseline_raw_pct,baseline_pct,change_pts,z,q,likely_real
-all,Databricks,platform,42,22.3,18,12.9,12.2,10.2,2.35,0.336,False
-all,GenAI / LLM,ml_ai,61,32.4,37,26.6,22.7,9.7,1.87,0.54,False
-all,Spark / PySpark,processing,38,20.2,18,12.9,12.5,7.7,1.91,0.54,False
-all,Data Quality,concept,76,40.4,44,31.7,32.9,7.5,1.36,0.637,False
-all,AWS,cloud,43,22.9,25,18.0,15.4,7.4,1.75,0.54,False
-all,SAP / ERP,business_system,30,16.0,14,10.1,10.1,5.9,1.54,0.63,False
-all,Excel,bi,38,20.2,18,12.9,14.6,5.6,1.36,0.637,False
-all,Snowflake,platform,23,12.2,11,7.9,7.2,5.0,1.5,0.63,False
-all,Azure,cloud,46,24.5,30,21.6,19.6,4.9,1.08,0.77,False
-all,Power BI,bi,54,28.7,33,23.7,24.2,4.5,0.86,0.836,False
-all,Streaming / Real-time,concept,29,15.4,16,11.5,11.0,4.4,1.21,0.747,False
-all,RPA / Power Platform,ml_ai,12,6.4,3,2.2,2.1,4.3,1.81,0.54,False
-all,Airflow,orchestration,16,8.5,7,5.0,4.4,4.1,1.5,0.63,False
-all,Docker,devops,25,13.3,17,12.2,9.6,3.7,1.1,0.77,False
-all,Delta Lake,platform,12,6.4,4,2.9,2.9,3.5,1.45,0.637,False
-all,Microsoft Fabric,platform,15,8.0,7,5.0,4.8,3.2,1.05,0.775,False
-all,APIs / REST,concept,37,19.7,27,19.4,16.5,3.2,0.72,0.862,False
-all,CI/CD,devops,40,21.3,28,20.1,18.1,3.1,0.74,0.862,False
-all,C# / .NET,language,7,3.7,1,0.7,0.7,3.0,1.74,0.54,False
-all,FastAPI,language,10,5.3,5,3.6,2.9,2.4,1.08,0.77,False
-all,BigQuery,platform,16,8.5,9,6.5,6.3,2.2,0.68,0.862,False
-all,Redshift,platform,9,4.8,4,2.9,2.6,2.2,0.87,0.836,False
-all,Statistics,concept,26,13.8,18,12.9,12.1,1.8,0.42,0.908,False
-all,NoSQL / MongoDB,database,9,4.8,5,3.6,3.1,1.7,0.87,0.836,False
-all,Data Lake / Lakehouse,concept,28,14.9,19,13.7,13.4,1.5,0.31,0.914,False
-all,Data Governance,concept,54,28.7,36,25.9,27.3,1.5,0.28,0.914,False
-all,GCP,cloud,24,12.8,18,12.9,11.4,1.4,0.34,0.914,False
-all,Google Analytics / GA4,bi,7,3.7,3,2.2,2.4,1.3,0.81,0.836,False
-all,SAS,language,9,4.8,5,3.6,3.6,1.2,0.53,0.908,False
-all,Git,devops,29,15.4,23,16.5,14.3,1.2,0.26,0.914,False
-all,Data Modelling,concept,58,30.9,41,29.5,29.7,1.1,0.26,0.914,False
-all,CRM,business_system,10,5.3,6,4.3,4.4,0.9,0.42,0.908,False
-all,JavaScript / TypeScript,language,10,5.3,7,5.0,4.6,0.7,0.42,0.908,False
-all,Talend,orchestration,4,2.1,2,1.4,1.5,0.7,0.46,0.908,False
-all,MLflow,ml_ai,5,2.7,4,2.9,2.2,0.4,0.29,0.914,False
-all,Python,language,105,55.9,79,56.8,55.5,0.3,0.08,0.936,False
-all,Qlik,bi,6,3.2,4,2.9,2.9,0.3,0.16,0.914,False
-all,Terraform,devops,12,6.4,9,6.5,6.0,0.3,0.23,0.914,False
-all,TensorFlow / PyTorch,ml_ai,13,6.9,12,8.6,6.7,0.3,0.16,0.914,False
-all,Salesforce,business_system,5,2.7,3,2.2,2.4,0.3,0.29,0.914,False
-all,Hive / Presto / Trino,processing,9,4.8,6,4.3,4.6,0.2,0.2,0.914,False
-all,Flink,processing,3,1.6,2,1.4,1.5,0.1,0.11,0.926,False
-all,AWS Glue,orchestration,3,1.6,2,1.4,1.5,0.1,0.11,0.926,False
-all,PostgreSQL,database,4,2.1,4,2.9,2.6,-0.4,-0.43,0.908,False
-all,Master Data (MDM),concept,14,7.4,10,7.2,8.0,-0.5,-0.16,0.914,False
-all,ETL / ELT,concept,51,27.1,39,28.1,27.9,-0.8,-0.19,0.914,False
-all,Azure SQL / Synapse,platform,6,3.2,6,4.3,4.2,-1.0,-0.53,0.908,False
-all,SQL,language,99,52.7,78,56.1,53.8,-1.1,-0.23,0.914,False
-all,Scala,language,10,5.3,9,6.5,6.4,-1.1,-0.44,0.908,False
-all,NLP,ml_ai,6,3.2,7,5.0,4.4,-1.2,-0.53,0.908,False
-all,Looker,bi,6,3.2,6,4.3,4.7,-1.5,-0.84,0.836,False
-all,Oracle,database,10,5.3,10,7.2,6.9,-1.6,-0.7,0.862,False
-all,Kafka,processing,5,2.7,6,4.3,4.4,-1.7,-0.82,0.836,False
-all,dbt,orchestration,6,3.2,7,5.0,4.9,-1.7,-0.84,0.836,False
-all,Java,language,5,2.7,7,5.0,4.6,-1.9,-0.82,0.836,False
-all,Tableau,bi,24,12.8,20,14.4,14.9,-2.2,-0.61,0.908,False
-all,Kubernetes,devops,11,5.9,14,10.1,8.1,-2.3,-0.74,0.862,False
-all,Machine Learning,ml_ai,56,29.8,52,37.4,32.4,-2.6,-0.5,0.908,False
-all,SSIS,orchestration,2,1.1,5,3.6,3.8,-2.8,-1.56,0.63,False
-all,Azure Data Factory,orchestration,10,5.3,12,8.6,8.3,-3.0,-1.18,0.748,False
-all,Teradata,database,1,0.5,5,3.6,3.7,-3.2,-2.04,0.54,False
-all,R,language,12,6.4,15,10.8,10.0,-3.6,-1.22,0.747,False
-all,Hadoop,processing,6,3.2,9,6.5,6.7,-3.6,-1.4,0.637,False
-all,Informatica,orchestration,3,1.6,8,5.8,6.1,-4.5,-2.32,0.336,False
-all,SQL Server,database,4,2.1,11,7.9,7.7,-5.6,-2.47,0.336,False
-all,Data Warehouse,concept,29,15.4,36,25.9,26.0,-10.6,-2.35,0.336,False
-data_engineer,Databricks,platform,26,54.2,11,31.4,31.4,22.7,2.06,0.493,False
-data_engineer,AWS,cloud,23,47.9,9,25.7,25.7,22.2,2.05,0.493,False
-data_engineer,Airflow,orchestration,12,25.0,3,8.6,8.6,16.4,1.92,0.493,False
-data_engineer,Python,language,30,62.5,17,48.6,48.6,13.9,1.26,0.626,False
-data_engineer,Delta Lake,platform,11,22.9,4,11.4,11.4,11.5,1.34,0.626,False
-data_engineer,Power BI,bi,15,31.2,7,20.0,20.0,11.2,1.15,0.662,False
-data_engineer,Redshift,platform,8,16.7,2,5.7,5.7,11.0,1.51,0.626,False
-data_engineer,Docker,devops,6,12.5,1,2.9,2.9,9.6,1.56,0.626,False
-data_engineer,Spark / PySpark,processing,22,45.8,13,37.1,37.1,8.7,0.79,0.716,False
-data_engineer,Snowflake,platform,12,25.0,6,17.1,17.1,7.9,0.86,0.704,False
-data_engineer,GenAI / LLM,ml_ai,9,18.8,4,11.4,11.4,7.3,0.91,0.704,False
-data_engineer,Terraform,devops,11,22.9,6,17.1,17.1,5.8,0.64,0.81,False
-data_engineer,Google Analytics / GA4,bi,4,8.3,1,2.9,2.9,5.5,1.04,0.703,False
-data_engineer,APIs / REST,concept,12,25.0,7,20.0,20.0,5.0,0.54,0.813,False
-data_engineer,CI/CD,devops,20,41.7,13,37.1,37.1,4.5,0.42,0.82,False
-data_engineer,BigQuery,platform,6,12.5,3,8.6,8.6,3.9,0.57,0.813,False
-data_engineer,Hive / Presto / Trino,processing,7,14.6,4,11.4,11.4,3.2,0.42,0.82,False
-data_engineer,Talend,orchestration,4,8.3,2,5.7,5.7,2.6,0.46,0.82,False
-data_engineer,Data Quality,concept,30,62.5,21,60.0,60.0,2.5,0.23,0.92,False
-data_engineer,GCP,cloud,8,16.7,5,14.3,14.3,2.4,0.29,0.891,False
-data_engineer,Git,devops,10,20.8,7,20.0,20.0,0.8,0.09,0.952,False
-data_engineer,ETL / ELT,concept,36,75.0,26,74.3,74.3,0.7,0.07,0.952,False
-data_engineer,AWS Glue,orchestration,3,6.2,2,5.7,5.7,0.5,0.1,0.952,False
-data_engineer,NoSQL / MongoDB,database,3,6.2,2,5.7,5.7,0.5,0.1,0.952,False
-data_engineer,Azure,cloud,23,47.9,17,48.6,48.6,-0.7,-0.06,0.952,False
-data_engineer,dbt,orchestration,4,8.3,4,11.4,11.4,-3.1,-0.47,0.82,False
-data_engineer,Microsoft Fabric,platform,5,10.4,5,14.3,14.3,-3.9,-0.53,0.813,False
-data_engineer,Data Lake / Lakehouse,concept,20,41.7,16,45.7,45.7,-4.0,-0.37,0.842,False
-data_engineer,SSIS,orchestration,2,4.2,3,8.6,8.6,-4.4,-0.83,0.704,False
-data_engineer,SAP / ERP,business_system,2,4.2,3,8.6,8.6,-4.4,-0.83,0.704,False
-data_engineer,Hadoop,processing,4,8.3,5,14.3,14.3,-6.0,-0.86,0.704,False
-data_engineer,Scala,language,8,16.7,8,22.9,22.9,-6.2,-0.71,0.768,False
-data_engineer,Data Governance,concept,23,47.9,19,54.3,54.3,-6.4,-0.57,0.813,False
-data_engineer,Java,language,2,4.2,4,11.4,11.4,-7.3,-1.26,0.626,False
-data_engineer,Azure SQL / Synapse,platform,3,6.2,5,14.3,14.3,-8.0,-1.23,0.626,False
-data_engineer,Oracle,database,4,8.3,6,17.1,17.1,-8.8,-1.22,0.626,False
-data_engineer,Azure Data Factory,orchestration,8,16.7,9,25.7,25.7,-9.0,-1.01,0.703,False
-data_engineer,Streaming / Real-time,concept,12,25.0,12,34.3,34.3,-9.3,-0.92,0.704,False
-data_engineer,Informatica,orchestration,2,4.2,5,14.3,14.3,-10.1,-1.64,0.626,False
-data_engineer,Data Modelling,concept,26,54.2,23,65.7,65.7,-11.5,-1.06,0.703,False
-data_engineer,SQL Server,database,2,4.2,6,17.1,17.1,-13.0,-1.98,0.493,False
-data_engineer,SQL,language,32,66.7,28,80.0,80.0,-13.3,-1.34,0.626,False
-data_engineer,Machine Learning,ml_ai,10,20.8,12,34.3,34.3,-13.5,-1.37,0.626,False
-data_engineer,Kafka,processing,1,2.1,6,17.1,17.1,-15.1,-2.44,0.493,False
-data_engineer,Data Warehouse,concept,19,39.6,21,60.0,60.0,-20.4,-1.84,0.493,False
-data_analyst,Data Quality,concept,33,49.3,15,34.9,34.9,14.4,1.48,0.405,False
-data_analyst,SAP / ERP,business_system,19,28.4,6,14.0,14.0,14.4,1.76,0.401,False
-data_analyst,SAS,language,7,10.4,0,0.0,0.0,10.4,2.19,0.401,False
-data_analyst,GenAI / LLM,ml_ai,11,16.4,4,9.3,9.3,7.1,1.06,0.599,False
-data_analyst,GCP,cloud,7,10.4,2,4.7,4.7,5.8,1.08,0.599,False
-data_analyst,RPA / Power Platform,ml_ai,4,6.0,1,2.3,2.3,3.6,0.9,0.651,False
-data_analyst,Master Data (MDM),concept,13,19.4,7,16.3,16.3,3.1,0.41,0.845,False
-data_analyst,Excel,bi,28,41.8,17,39.5,39.5,2.3,0.23,0.855,False
-data_analyst,Salesforce,business_system,4,6.0,2,4.7,4.7,1.3,0.3,0.845,False
-data_analyst,Data Modelling,concept,14,20.9,9,20.9,20.9,-0.0,-0.0,1.0,False
-data_analyst,Machine Learning,ml_ai,5,7.5,4,9.3,9.3,-1.8,-0.34,0.845,False
-data_analyst,BigQuery,platform,3,4.5,3,7.0,7.0,-2.5,-0.56,0.827,False
-data_analyst,Data Governance,concept,17,25.4,12,27.9,27.9,-2.5,-0.29,0.845,False
-data_analyst,Power BI,bi,21,31.3,15,34.9,34.9,-3.5,-0.39,0.845,False
-data_analyst,R,language,3,4.5,4,9.3,9.3,-4.8,-1.01,0.599,False
-data_analyst,ETL / ELT,concept,6,9.0,6,14.0,14.0,-5.0,-0.82,0.677,False
-data_analyst,SQL,language,27,40.3,20,46.5,46.5,-6.2,-0.64,0.801,False
-data_analyst,CRM,business_system,2,3.0,4,9.3,9.3,-6.3,-1.42,0.405,False
-data_analyst,Looker,bi,3,4.5,5,11.6,11.6,-7.2,-1.41,0.405,False
-data_analyst,Data Warehouse,concept,5,7.5,7,16.3,16.3,-8.8,-1.45,0.405,False
-data_analyst,Statistics,concept,4,6.0,7,16.3,16.3,-10.3,-1.76,0.401,False
-data_analyst,Tableau,bi,11,16.4,13,30.2,30.2,-13.8,-1.71,0.401,False
-data_analyst,Python,language,17,25.4,18,41.9,41.9,-16.5,-1.81,0.401,False
-data_scientist,Statistics,concept,19,38.8,10,21.3,21.3,17.5,1.87,0.779,False
-data_scientist,GenAI / LLM,ml_ai,33,67.3,26,55.3,55.3,12.0,1.21,0.779,False
-data_scientist,Spark / PySpark,processing,9,18.4,4,8.5,8.5,9.9,1.41,0.779,False
-data_scientist,Streaming / Real-time,concept,8,16.3,3,6.4,6.4,9.9,1.53,0.779,False
-data_scientist,JavaScript / TypeScript,language,8,16.3,4,8.5,8.5,7.8,1.16,0.779,False
-data_scientist,FastAPI,language,8,16.3,4,8.5,8.5,7.8,1.16,0.779,False
-data_scientist,RPA / Power Platform,ml_ai,4,8.2,1,2.1,2.1,6.0,1.33,0.779,False
-data_scientist,SAP / ERP,business_system,4,8.2,1,2.1,2.1,6.0,1.33,0.779,False
-data_scientist,Data Modelling,concept,6,12.2,3,6.4,6.4,5.9,0.99,0.798,False
-data_scientist,CRM,business_system,5,10.2,2,4.3,4.3,5.9,1.12,0.779,False
-data_scientist,Power BI,bi,5,10.2,3,6.4,6.4,3.8,0.68,0.951,False
-data_scientist,ETL / ELT,concept,5,10.2,3,6.4,6.4,3.8,0.68,0.951,False
-data_scientist,CI/CD,devops,16,32.7,14,29.8,29.8,2.9,0.3,0.955,False
-data_scientist,Python,language,43,87.8,40,85.1,85.1,2.6,0.38,0.951,False
-data_scientist,Data Governance,concept,3,6.1,2,4.3,4.3,1.9,0.41,0.951,False
-data_scientist,NoSQL / MongoDB,database,4,8.2,3,6.4,6.4,1.8,0.34,0.951,False
-data_scientist,NLP,ml_ai,6,12.2,5,10.6,10.6,1.6,0.25,0.96,False
-data_scientist,Azure,cloud,14,28.6,13,27.7,27.7,0.9,0.1,0.96,False
-data_scientist,Docker,devops,17,34.7,16,34.0,34.0,0.7,0.07,0.96,False
-data_scientist,Snowflake,platform,3,6.1,3,6.4,6.4,-0.3,-0.05,0.96,False
-data_scientist,BigQuery,platform,3,6.1,3,6.4,6.4,-0.3,-0.05,0.96,False
-data_scientist,Data Quality,concept,5,10.2,5,10.6,10.6,-0.4,-0.07,0.96,False
-data_scientist,TensorFlow / PyTorch,ml_ai,12,24.5,12,25.5,25.5,-1.0,-0.12,0.96,False
-data_scientist,Java,language,2,4.1,3,6.4,6.4,-2.3,-0.51,0.951,False
-data_scientist,Tableau,bi,2,4.1,3,6.4,6.4,-2.3,-0.51,0.951,False
-data_scientist,AWS,cloud,15,30.6,16,34.0,34.0,-3.4,-0.36,0.951,False
-data_scientist,APIs / REST,concept,18,36.7,19,40.4,40.4,-3.7,-0.37,0.951,False
-data_scientist,MLflow,ml_ai,2,4.1,4,8.5,8.5,-4.4,-0.9,0.805,False
-data_scientist,GCP,cloud,9,18.4,11,23.4,23.4,-5.0,-0.61,0.951,False
-data_scientist,Git,devops,13,26.5,15,31.9,31.9,-5.4,-0.58,0.951,False
-data_scientist,Databricks,platform,3,6.1,6,12.8,12.8,-6.6,-1.12,0.779,False
-data_scientist,R,language,4,8.2,8,17.0,17.0,-8.9,-1.31,0.779,False
-data_scientist,Machine Learning,ml_ai,31,63.3,34,72.3,72.3,-9.1,-0.95,0.798,False
-data_scientist,Kubernetes,devops,8,16.3,12,25.5,25.5,-9.2,-1.11,0.779,False
-data_scientist,SQL,language,22,44.9,26,55.3,55.3,-10.4,-1.02,0.798,False
+all,Databricks,platform,41,22.0,17,12.5,11.7,10.3,2.39,0.403,False
+all,GenAI / LLM,ml_ai,60,32.3,35,25.7,21.9,10.3,2.01,0.489,False
+all,AWS,cloud,43,23.1,24,17.6,15.1,8.0,1.71,0.614,False
+all,SAP / ERP,business_system,31,16.7,13,9.6,9.4,7.2,1.83,0.614,False
+all,Spark / PySpark,processing,37,19.9,18,13.2,12.8,7.1,1.75,0.614,False
+all,Data Quality,concept,74,39.8,43,31.6,33.3,6.5,1.23,0.718,False
+all,Azure,cloud,46,24.7,29,21.3,19.3,5.4,1.19,0.718,False
+all,Snowflake,platform,22,11.8,11,8.1,7.4,4.5,1.33,0.718,False
+all,Microsoft Fabric,platform,15,8.1,6,4.4,4.2,3.9,1.31,0.718,False
+all,Excel,bi,35,18.8,18,13.2,15.1,3.8,0.97,0.843,False
+all,RPA / Power Platform,ml_ai,11,5.9,3,2.2,2.2,3.7,1.61,0.628,False
+all,Airflow,orchestration,15,8.1,7,5.1,4.5,3.5,1.31,0.718,False
+all,Docker,devops,25,13.4,17,12.5,9.9,3.5,1.07,0.763,False
+all,Delta Lake,platform,11,5.9,4,2.9,3.0,2.9,1.25,0.718,False
+all,APIs / REST,concept,37,19.9,27,19.9,17.1,2.7,0.68,0.907,False
+all,C# / .NET,language,6,3.2,1,0.7,0.7,2.5,1.51,0.665,False
+all,GCP,cloud,25,13.4,17,12.5,11.0,2.5,0.65,0.907,False
+all,Power BI,bi,51,27.4,33,24.3,24.9,2.5,0.49,0.936,False
+all,FastAPI,language,10,5.4,5,3.7,3.0,2.3,1.06,0.763,False
+all,CI/CD,devops,39,21.0,28,20.6,18.7,2.2,0.57,0.936,False
+all,Statistics,concept,27,14.5,18,13.2,12.4,2.1,0.52,0.936,False
+all,Redshift,platform,8,4.3,4,2.9,2.6,1.7,0.64,0.907,False
+all,BigQuery,platform,15,8.1,9,6.6,6.5,1.6,0.49,0.936,False
+all,NoSQL / MongoDB,database,9,4.8,5,3.7,3.2,1.6,0.85,0.907,False
+all,Data Lake / Lakehouse,concept,27,14.5,18,13.2,12.9,1.6,0.33,0.943,False
+all,Data Governance,concept,53,28.5,35,25.7,27.5,1.0,0.25,0.943,False
+all,Data Modelling,concept,57,30.6,40,29.4,29.8,0.9,0.24,0.943,False
+all,Google Analytics / GA4,bi,6,3.2,3,2.2,2.4,0.8,0.55,0.936,False
+all,CRM,business_system,10,5.4,6,4.4,4.6,0.8,0.39,0.943,False
+all,Talend,orchestration,4,2.2,2,1.5,1.5,0.7,0.45,0.943,False
+all,Master Data (MDM),concept,15,8.1,9,6.6,7.3,0.7,0.24,0.943,False
+all,JavaScript / TypeScript,language,10,5.4,7,5.1,4.7,0.6,0.39,0.943,False
+all,SAS,language,8,4.3,5,3.7,3.9,0.4,0.28,0.943,False
+all,Git,devops,28,15.1,23,16.9,14.6,0.4,0.09,0.943,False
+all,MLflow,ml_ai,5,2.7,4,2.9,2.3,0.4,0.27,0.943,False
+all,Hive / Presto / Trino,processing,9,4.8,6,4.4,4.7,0.2,0.18,0.943,False
+all,Salesforce,business_system,5,2.7,3,2.2,2.4,0.2,0.27,0.943,False
+all,Flink,processing,3,1.6,2,1.5,1.5,0.1,0.1,0.943,False
+all,AWS Glue,orchestration,3,1.6,2,1.5,1.5,0.1,0.1,0.943,False
+all,Qlik,bi,6,3.2,4,2.9,3.1,0.1,0.15,0.943,False
+all,TensorFlow / PyTorch,ml_ai,13,7.0,12,8.8,6.9,0.1,0.13,0.943,False
+all,Terraform,devops,11,5.9,9,6.6,6.2,-0.3,0.01,0.992,False
+all,NLP,ml_ai,6,3.2,6,4.4,3.7,-0.5,-0.22,0.943,False
+all,Python,language,102,54.8,78,57.4,55.5,-0.7,-0.19,0.943,False
+all,Streaming / Real-time,concept,17,9.1,14,10.3,10.1,-0.9,-0.35,0.943,False
+all,PostgreSQL,database,3,1.6,4,2.9,2.6,-1.0,-0.81,0.907,False
+all,Azure SQL / Synapse,platform,6,3.2,6,4.4,4.3,-1.1,-0.55,0.936,False
+all,Machine Learning,ml_ai,57,30.6,50,36.8,31.8,-1.2,-0.19,0.943,False
+all,ETL / ELT,concept,49,26.3,38,27.9,27.8,-1.4,-0.32,0.943,False
+all,Scala,language,9,4.8,9,6.6,6.5,-1.7,-0.69,0.907,False
+all,Oracle,database,10,5.4,10,7.4,7.1,-1.7,-0.73,0.907,False
+all,Kafka,processing,5,2.7,6,4.4,4.5,-1.8,-0.84,0.907,False
+all,Java,language,5,2.7,7,5.1,4.7,-2.0,-0.84,0.907,False
+all,Looker,bi,5,2.7,6,4.4,4.8,-2.1,-1.15,0.718,False
+all,dbt,orchestration,5,2.7,7,5.1,5.0,-2.3,-1.15,0.718,False
+all,Kubernetes,devops,11,5.9,14,10.3,8.3,-2.4,-0.76,0.907,False
+all,SSIS,orchestration,2,1.1,5,3.7,3.9,-2.9,-1.58,0.628,False
+all,Tableau,bi,23,12.4,20,14.7,15.3,-2.9,-0.79,0.907,False
+all,Teradata,database,1,0.5,5,3.7,3.8,-3.2,-2.06,0.489,False
+all,R,language,11,5.9,14,10.3,9.5,-3.6,-1.23,0.718,False
+all,Azure Data Factory,orchestration,9,4.8,12,8.8,8.4,-3.6,-1.19,0.718,False
+all,Hadoop,processing,6,3.2,9,6.6,7.1,-3.8,-1.68,0.614,False
+all,SQL,language,95,51.1,78,57.4,55.1,-4.0,-0.72,0.907,False
+all,Informatica,orchestration,3,1.6,8,5.9,6.3,-4.7,-2.34,0.403,False
+all,SQL Server,database,4,2.2,11,8.1,7.9,-5.7,-2.5,0.403,False
+all,Data Warehouse,concept,29,15.6,35,25.7,26.0,-10.4,-2.25,0.403,False
+data_engineer,AWS,cloud,23,48.9,8,23.5,23.5,25.4,2.32,0.447,False
+data_engineer,Databricks,platform,25,53.2,10,29.4,29.4,23.8,2.13,0.487,False
+data_engineer,Airflow,orchestration,11,23.4,3,8.8,8.8,14.6,1.71,0.556,False
+data_engineer,GenAI / LLM,ml_ai,9,19.1,3,8.8,8.8,10.3,1.29,0.642,False
+data_engineer,Docker,devops,6,12.8,1,2.9,2.9,9.8,1.55,0.592,False
+data_engineer,Python,language,28,59.6,17,50.0,50.0,9.6,0.86,0.678,False
+data_engineer,Delta Lake,platform,10,21.3,4,11.8,11.8,9.5,1.12,0.678,False
+data_engineer,Redshift,platform,7,14.9,2,5.9,5.9,9.0,1.27,0.642,False
+data_engineer,GCP,cloud,9,19.1,4,11.8,11.8,7.4,0.89,0.678,False
+data_engineer,Power BI,bi,13,27.7,7,20.6,20.6,7.1,0.73,0.758,False
+data_engineer,Spark / PySpark,processing,21,44.7,13,38.2,38.2,6.4,0.58,0.853,False
+data_engineer,Snowflake,platform,11,23.4,6,17.6,17.6,5.8,0.63,0.831,False
+data_engineer,Terraform,devops,10,21.3,6,17.6,17.6,3.6,0.4,0.928,False
+data_engineer,Hive / Presto / Trino,processing,7,14.9,4,11.8,11.8,3.1,0.41,0.928,False
+data_engineer,Data Quality,concept,29,61.7,20,58.8,58.8,2.9,0.26,0.928,False
+data_engineer,APIs / REST,concept,11,23.4,7,20.6,20.6,2.8,0.3,0.928,False
+data_engineer,Talend,orchestration,4,8.5,2,5.9,5.9,2.6,0.45,0.928,False
+data_engineer,CI/CD,devops,19,40.4,13,38.2,38.2,2.2,0.2,0.928,False
+data_engineer,Azure,cloud,23,48.9,16,47.1,47.1,1.9,0.17,0.928,False
+data_engineer,BigQuery,platform,5,10.6,3,8.8,8.8,1.8,0.27,0.928,False
+data_engineer,Microsoft Fabric,platform,6,12.8,4,11.8,11.8,1.0,0.14,0.928,False
+data_engineer,ETL / ELT,concept,35,74.5,25,73.5,73.5,0.9,0.1,0.928,False
+data_engineer,AWS Glue,orchestration,3,6.4,2,5.9,5.9,0.5,0.09,0.928,False
+data_engineer,NoSQL / MongoDB,database,3,6.4,2,5.9,5.9,0.5,0.09,0.928,False
+data_engineer,Git,devops,9,19.1,7,20.6,20.6,-1.4,-0.16,0.928,False
+data_engineer,Data Lake / Lakehouse,concept,20,42.6,15,44.1,44.1,-1.6,-0.14,0.928,False
+data_engineer,Data Governance,concept,23,48.9,18,52.9,52.9,-4.0,-0.36,0.928,False
+data_engineer,SSIS,orchestration,2,4.3,3,8.8,8.8,-4.6,-0.84,0.678,False
+data_engineer,SAP / ERP,business_system,2,4.3,3,8.8,8.8,-4.6,-0.84,0.678,False
+data_engineer,dbt,orchestration,3,6.4,4,11.8,11.8,-5.4,-0.85,0.678,False
+data_engineer,Hadoop,processing,4,8.5,5,14.7,14.7,-6.2,-0.88,0.678,False
+data_engineer,Java,language,2,4.3,4,11.8,11.8,-7.5,-1.27,0.642,False
+data_engineer,Azure SQL / Synapse,platform,3,6.4,5,14.7,14.7,-8.3,-1.24,0.642,False
+data_engineer,Scala,language,7,14.9,8,23.5,23.5,-8.6,-0.99,0.678,False
+data_engineer,Machine Learning,ml_ai,11,23.4,11,32.4,32.4,-8.9,-0.89,0.678,False
+data_engineer,Oracle,database,4,8.5,6,17.6,17.6,-9.1,-1.23,0.642,False
+data_engineer,Data Modelling,concept,26,55.3,22,64.7,64.7,-9.4,-0.85,0.678,False
+data_engineer,Informatica,orchestration,2,4.3,5,14.7,14.7,-10.5,-1.65,0.556,False
+data_engineer,Azure Data Factory,orchestration,7,14.9,9,26.5,26.5,-11.6,-1.29,0.642,False
+data_engineer,Streaming / Real-time,concept,11,23.4,12,35.3,35.3,-11.9,-1.17,0.666,False
+data_engineer,SQL Server,database,2,4.3,6,17.6,17.6,-13.4,-1.99,0.513,False
+data_engineer,Kafka,processing,1,2.1,6,17.6,17.6,-15.5,-2.45,0.447,False
+data_engineer,Data Warehouse,concept,19,40.4,20,58.8,58.8,-18.4,-1.64,0.556,False
+data_engineer,SQL,language,30,63.8,28,82.4,82.4,-18.5,-1.82,0.556,False
+data_analyst,SAP / ERP,business_system,19,29.2,5,12.2,12.2,17.0,2.04,0.353,False
+data_analyst,Data Quality,concept,32,49.2,15,36.6,36.6,12.6,1.28,0.503,False
+data_analyst,SAS,language,6,9.2,0,0.0,0.0,9.2,2.0,0.353,False
+data_analyst,GenAI / LLM,ml_ai,10,15.4,3,7.3,7.3,8.1,1.23,0.503,False
+data_analyst,GCP,cloud,7,10.8,2,4.9,4.9,5.9,1.06,0.563,False
+data_analyst,Master Data (MDM),concept,13,20.0,6,14.6,14.6,5.4,0.7,0.709,False
+data_analyst,RPA / Power Platform,ml_ai,4,6.2,1,2.4,2.4,3.7,0.88,0.64,False
+data_analyst,Salesforce,business_system,4,6.2,2,4.9,4.9,1.3,0.28,0.896,False
+data_analyst,Machine Learning,ml_ai,5,7.7,3,7.3,7.3,0.4,0.07,0.96,False
+data_analyst,Data Modelling,concept,14,21.5,9,22.0,22.0,-0.4,-0.05,0.96,False
+data_analyst,Excel,bi,26,40.0,17,41.5,41.5,-1.5,-0.15,0.96,False
+data_analyst,R,language,3,4.6,3,7.3,7.3,-2.7,-0.59,0.709,False
+data_analyst,BigQuery,platform,3,4.6,3,7.3,7.3,-2.7,-0.59,0.709,False
+data_analyst,Data Governance,concept,16,24.6,12,29.3,29.3,-4.7,-0.53,0.722,False
+data_analyst,ETL / ELT,concept,6,9.2,6,14.6,14.6,-5.4,-0.86,0.64,False
+data_analyst,Power BI,bi,20,30.8,15,36.6,36.6,-5.8,-0.62,0.709,False
+data_analyst,CRM,business_system,2,3.1,4,9.8,9.8,-6.7,-1.45,0.431,False
+data_analyst,Looker,bi,3,4.6,5,12.2,12.2,-7.6,-1.44,0.431,False
+data_analyst,Data Warehouse,concept,5,7.7,7,17.1,17.1,-9.4,-1.48,0.431,False
+data_analyst,SQL,language,25,38.5,20,48.8,48.8,-10.3,-1.05,0.563,False
+data_analyst,Statistics,concept,4,6.2,7,17.1,17.1,-10.9,-1.8,0.353,False
+data_analyst,Tableau,bi,11,16.9,13,31.7,31.7,-14.8,-1.77,0.353,False
+data_analyst,Python,language,16,24.6,17,41.5,41.5,-16.8,-1.82,0.353,False
+data_scientist,Statistics,concept,20,40.0,10,21.3,21.3,18.7,1.99,0.736,False
+data_scientist,GenAI / LLM,ml_ai,34,68.0,26,55.3,55.3,12.7,1.28,0.736,False
+data_scientist,Spark / PySpark,processing,9,18.0,4,8.5,8.5,9.5,1.37,0.736,False
+data_scientist,JavaScript / TypeScript,language,8,16.0,4,8.5,8.5,7.5,1.12,0.736,False
+data_scientist,FastAPI,language,8,16.0,4,8.5,8.5,7.5,1.12,0.736,False
+data_scientist,RPA / Power Platform,ml_ai,4,8.0,1,2.1,2.1,5.9,1.31,0.736,False
+data_scientist,SAP / ERP,business_system,4,8.0,1,2.1,2.1,5.9,1.31,0.736,False
+data_scientist,Streaming / Real-time,concept,5,10.0,2,4.3,4.3,5.7,1.09,0.736,False
+data_scientist,CRM,business_system,5,10.0,2,4.3,4.3,5.7,1.09,0.736,False
+data_scientist,Power BI,bi,6,12.0,3,6.4,6.4,5.6,0.95,0.736,False
+data_scientist,Data Modelling,concept,6,12.0,3,6.4,6.4,5.6,0.95,0.736,False
+data_scientist,ETL / ELT,concept,5,10.0,3,6.4,6.4,3.6,0.65,0.914,False
+data_scientist,Python,language,44,88.0,40,85.1,85.1,2.9,0.42,0.975,False
+data_scientist,CI/CD,devops,16,32.0,14,29.8,29.8,2.2,0.24,0.993,False
+data_scientist,Data Governance,concept,3,6.0,2,4.3,4.3,1.7,0.39,0.975,False
+data_scientist,NoSQL / MongoDB,database,4,8.0,3,6.4,6.4,1.6,0.31,0.993,False
+data_scientist,NLP,ml_ai,6,12.0,5,10.6,10.6,1.4,0.21,0.993,False
+data_scientist,Azure,cloud,14,28.0,13,27.7,27.7,0.3,0.04,0.997,False
+data_scientist,Docker,devops,17,34.0,16,34.0,34.0,-0.0,-0.0,1.0,False
+data_scientist,Snowflake,platform,3,6.0,3,6.4,6.4,-0.4,-0.08,0.993,False
+data_scientist,BigQuery,platform,3,6.0,3,6.4,6.4,-0.4,-0.08,0.993,False
+data_scientist,Data Quality,concept,5,10.0,5,10.6,10.6,-0.6,-0.1,0.993,False
+data_scientist,TensorFlow / PyTorch,ml_ai,12,24.0,12,25.5,25.5,-1.5,-0.17,0.993,False
+data_scientist,Java,language,2,4.0,3,6.4,6.4,-2.4,-0.53,0.948,False
+data_scientist,Tableau,bi,2,4.0,3,6.4,6.4,-2.4,-0.53,0.948,False
+data_scientist,APIs / REST,concept,19,38.0,19,40.4,40.4,-2.4,-0.24,0.993,False
+data_scientist,AWS,cloud,15,30.0,16,34.0,34.0,-4.0,-0.43,0.975,False
+data_scientist,MLflow,ml_ai,2,4.0,4,8.5,8.5,-4.5,-0.92,0.736,False
+data_scientist,GCP,cloud,9,18.0,11,23.4,23.4,-5.4,-0.66,0.914,False
+data_scientist,Git,devops,13,26.0,15,31.9,31.9,-5.9,-0.64,0.914,False
+data_scientist,Databricks,platform,3,6.0,6,12.8,12.8,-6.8,-1.15,0.736,False
+data_scientist,R,language,4,8.0,8,17.0,17.0,-9.0,-1.35,0.736,False
+data_scientist,SQL,language,23,46.0,26,55.3,55.3,-9.3,-0.92,0.736,False
+data_scientist,Kubernetes,devops,8,16.0,12,25.5,25.5,-9.5,-1.16,0.736,False
+data_scientist,Machine Learning,ml_ai,31,62.0,34,72.3,72.3,-10.3,-1.08,0.736,False
