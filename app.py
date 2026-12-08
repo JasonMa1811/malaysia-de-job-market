@@ -100,7 +100,16 @@ def load(cc, version):
         jobs["skills"] = jobs["skills"].fillna("")
         jobs["job_state"] = jobs["job_state"].fillna("Not stated").replace(
             {"Federal Territory of Kuala Lumpur": "Kuala Lumpur"})
-        jobs["posted"] = pd.to_datetime(jobs["job_posted_at_utc"], errors="coerce", utc=True).dt.date
+        posted = pd.to_datetime(jobs["job_posted_at_utc"], errors="coerce", utc=True)
+        seen = pd.to_datetime(jobs["first_seen_at"], errors="coerce", utc=True)
+        # Some sources (lately JSearch) send no posting date. Show the date we first saw the ad instead,
+        # flagged in the Note column, so "newest first" still works. Trends keep using the real posted date only.
+        # Only trust first-seen for ads that appeared in a LATER weekly run: those are at most ~a week old.
+        # Ads already there in the first backfill could be months old, so they stay blank (sorted last).
+        backfill_end = seen.min() + pd.Timedelta(days=3)
+        use_seen = posted.isna() & (seen > backfill_end)
+        jobs["date_is_seen"] = use_seen.astype(int)
+        jobs["posted"] = posted.where(~use_seen, seen).dt.date
         if "seniority" not in jobs:
             jobs["seniority"] = "Mid"
         jobs["seniority"] = jobs["seniority"].fillna("Mid")
@@ -627,12 +636,13 @@ with tab_jobs:
         view = view[view["is_manufacturing"] == 1]
     if hide_agency:
         view = view[view["is_agency"] == 0]
-    view = view.assign(note=[", ".join(t for t, on in (("Agency", a), ("Stale", st_)) if on)
-                             for a, st_ in zip(view["is_agency"], view["is_stale"])])
+    view = view.assign(note=[", ".join(t for t, on in (("Agency", a), ("Stale", st_), ("Date = first seen", d)) if on)
+                             for a, st_, d in zip(view["is_agency"], view["is_stale"], view["date_is_seen"])])
 
     st.caption(f"{len(view)} of {len(jobs_all) if show_stale else len(jobs)} jobs. "
                + ("Includes stale ads (still listed 180+ days after posting)." if show_stale
-                  else f"{n_stale} stale ads (180+ days old) hidden; switch on to see them."))
+                  else f"{n_stale} stale ads (180+ days old) hidden; switch on to see them.")
+               + " When a source gives no posting date, Posted shows the date we first saw the ad.")
     st.dataframe(
         view.sort_values("posted", ascending=False)[
             ["job_title", "employer_name", "note", "role", "seniority", "min_years_exp", "job_state", "posted",
