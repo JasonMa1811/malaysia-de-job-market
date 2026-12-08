@@ -1,17 +1,17 @@
 {
   "country": "MY",
-  "generated_at": "2026-12-08 01:31 UTC",
-  "open_relevant_jobs": 660,
-  "live_jobs": 598,
+  "generated_at": "2026-12-08 03:58 UTC",
+  "open_relevant_jobs": 661,
+  "live_jobs": 599,
   "stale_jobs": 62,
   "agency_jobs": 66,
-  "full_ads": 462,
+  "full_ads": 463,
   "employers": 386,
   "with_salary": 25,
   "sources": {
     "jsearch": 272,
     "headcount;jsearch": 34,
-    "headcount": 354
+    "headcount": 355
   },
   "trend": {
     "date_field": "job_posted_at_utc",
@@ -20,7 +20,7 @@
     "source": "headcount",
     "cohorts": {
       "all": {
-        "recent": 186,
+        "recent": 187,
         "baseline": 138
       },
       "data_engineer": {
