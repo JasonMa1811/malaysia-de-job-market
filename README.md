@@ -2,31 +2,37 @@
 
 ![Weekly refresh](https://github.com/JasonMa1811/malaysia-de-job-market/actions/workflows/weekly.yml/badge.svg)
 
+Built by **Ma Chi Hong (Jason)**, data engineer in Kuala Lumpur.
+
 **What do Malaysian employers actually ask for in data roles?** A weekly pipeline that collects open data
 engineering, analytics engineering, data analyst, BI and data science job ads, cleans and deduplicates them,
 and measures which skills are in demand and which are rising.
 
-**Live dashboard:** [https://malaysia-de-job-market-3q9tbqelarmtbmdun5pogk.streamlit.app/](https://malaysia-data-jobs.streamlit.app/)
+**Live dashboard:** https://malaysia-data-jobs.streamlit.app/
+(Free hosting puts the app to sleep after ~12 hours without visitors. If you see "This app has gone to sleep",
+click the wake-up button and give it about a minute.)
 
 <!-- Add a screenshot: save it as docs/dashboard.png and uncomment the line below -->
 <!-- ![Dashboard](docs/dashboard.png) -->
 
 ---
 
-## Key findings (December 2026 snapshot)
+## Key findings (8 December 2026 snapshot)
 
 | | |
 |---|---|
-| Open data jobs | **439** across 270 employers (338 with a full job description) |
-| Role mix | Data Engineer 168 (38%), Data Analyst 122, Data Scientist 85, BI 41, Analytics Engineer 23 |
-| Data Engineer stack | SQL 76%, ETL/ELT 74%, Python 62%, Data Modelling 60%, Azure 50%, Databricks 41%, AWS 38% |
-| Cloud (all roles) | Azure 24% of ads, AWS 18%, GCP 14% |
-| GenAI / LLM | Mentioned in 20% of full ads; 40% of data scientist ads |
-| Location | 81% of jobs with a stated location are in Kuala Lumpur or Selangor |
+| Live data jobs | **598** across 386 employers (403 with a full job description); stale ads (open 180+ days) excluded |
+| Role mix | Data Engineer 193 (32%), Data Scientist / ML 178, Data Analyst 143, BI 51, Analytics Engineer 23, Data Leadership 10 |
+| Data Engineer stack | ETL/ELT 76%, SQL 74%, Python 63%, Data Quality 62%, Data Modelling 59%, Data Governance 52%, Azure 51%, AWS 42%, Databricks 41% |
+| Cloud (all roles) | Azure 25% of ads, AWS 22%, GCP 14% |
+| GenAI / LLM | Mentioned in 29% of full ads; 60% of data scientist / ML ads |
+| Experience asked | Typical ask is 3 years; Data Engineer 5 years, and only 1 of 64 DE ads accepts 0 to 1 years |
+| Education | A Bachelor's is the minimum in 96% of ads that state a degree; Computer Science is the most named field |
+| Location | 82% of jobs with a stated location are in Kuala Lumpur or Selangor |
 | Salary | Only 4% of ads state pay, so salary is shown as illustrative only |
 
-Early trend signals (recent ads vs older ads still open): Data Quality +14 pts, GenAI +13 pts, Databricks +11 pts.
-None passes a multiple-testing correction yet; these become reliable as weekly history builds up.
+Early trend signals (all roles, recent vs older ads): Databricks +10 pts, GenAI / LLM +10 pts, AWS +8 pts,
+Data Warehouse -10 pts. None passes a multiple-testing correction yet; these become reliable as weekly history builds up.
 
 ---
 
@@ -42,13 +48,17 @@ flowchart LR
     E --> G[Publish<br/>small tables, no descriptions]
     F --> G
     G --> H[Streamlit dashboard]
-    S[GitHub Actions<br/>every Monday 09:17 MYT] -.runs.-> C
+    T[Regression tests<br/>pytest] -.must pass.-> C
+    S[GitHub Actions<br/>every Monday 09:17 MYT] -.runs.-> T
 ```
 
 - **Bronze**: every API response saved as raw JSON (gzipped), so any step can be rebuilt.
 - **Silver**: one row per job per source, upserted on a stable job ID. Keeps `first_seen_at`, and marks jobs
   that disappear from a full pull as `not_seen` (closed), so history survives across runs.
-- **Gold**: cross-source deduplication, role classification, skill extraction, salary normalisation.
+- **Gold**: cross-source deduplication, role classification, skill extraction, salary normalisation,
+  ad-quality flags (agency, stale).
+- **CI**: the weekly Action runs the test suite first; if any rule breaks, nothing is published. If JSearch fails
+  (e.g. monthly quota used up), the run carries on with Headcount data instead of stopping.
 - **Storage**: code and published tables live in this repo; bronze and silver live in a separate private repo
   (job descriptions are the employers' text and are not republished).
 
@@ -57,17 +67,28 @@ flowchart LR
 ## Method
 
 **Sources.** Headcount Labs (jobs from company career sites and ATS systems such as Workday, SuccessFactors,
-Greenhouse) and JSearch (Google for Jobs). Only 14 of 439 jobs appear in both, so the sources are complementary.
+Greenhouse) and JSearch (Google for Jobs). Under 5% of jobs appear in both, so the sources are complementary.
 JobStreet, LinkedIn and MyFutureJobs are not used: their terms and robots.txt do not allow automated collection.
 
-**Deduplication.** Two rows are the same job if they share title + employer, or title + an identical full
-description (catches employer-name variants such as "EY" / "Ernst & Young"). 833 silver rows become 619 jobs.
+**Deduplication.** Two rows are the same job if they share title + employer, or the same full ad text (letters and
+digits only, 800+ characters), whatever the title or employer says. That catches aggregators that rename a job
+(e.g. a Workable "Data Engineer" re-listed on Jooble as "Remote Data Engineer - AWS, Data Lakes & BI" under a
+different employer name). The company's own copy is kept. 1,574 silver rows become 1,156 jobs.
 
 **Role classification.** Ordered title rules: noise (data centre, field engineering, training courses) first,
 then data scientist / ML (including ML, MLOps and AI engineers), analytics engineer, data engineer (including
 data architects), BI, data analyst (including data governance and stewardship), and data leadership for generic titles such as
 "Head of Data" or "Data Lead". Each job also gets a seniority level from its title. Japanese titles are supported for
-multi-country runs. A manual sample check found about 93% precision.
+multi-country runs. Every misclassified ad found by hand becomes a regression test (see `test/`).
+
+**Ad-quality rules.**
+- *Gig / AI-training work* titled "Data Analyst" (map and search raters, per-task contractors) is excluded.
+- *Agency ads* (recruiters and outsourcing firms posting for a client, found by name or "our client" in the text,
+  about 8% of jobs) are kept in all stats but flagged, and left out of the "top hiring employers" chart.
+- *Stale ads* still listed 180+ days after posting (evergreen or CV-collecting ads) are left out of every chart
+  and shown in the job explorer only on request.
+- *Posting dates*: when JSearch gives no date, it is read from "N days ago"; failing that, the explorer shows the
+  date the ad was first seen (only for ads found after the initial backfill, so old ads never look new).
 
 **Skill shares.** About 60 skills matched with regex on **full ads only**: aggregator summaries rarely list
 tools, so including them would understate every skill. Shares are recomputed by hand in validation.
@@ -99,7 +120,8 @@ the rest go to an ignore list.
 - **Skills by role**: top skills per role, a role-by-skill heatmap, a two-role comparison, and skills by seniority
   (Intern/Junior to Manager/Head, from the job title)
 - **Rising skills**: recent vs older ads, with significance marking
-- **Job explorer**: filter by role, level, state, required skills, keyword or manufacturing/semiconductor, with apply links
+- **Job explorer**: filter by role, level, state, required skills, keyword or manufacturing/semiconductor;
+  hide agency ads or show stale ones; apply links
 - **Salary**: the few ads that state pay, as monthly MYR ranges
 
 ---
@@ -115,6 +137,8 @@ transform/
   transform_jobs.py     silver -> gold: dedup, classify, skills, salary
   skill_trends.py       rising skills + new-term detection
   publish.py            gold -> dashboard_data/ (no descriptions)
+test/
+  test_transform_jobs.py  regression tests for the classification, skill and requirement rules
 run_pipeline.py         runs all steps in order (used by GitHub Actions)
 app.py                  Streamlit dashboard
 dashboard_data/         published tables the dashboard reads
@@ -132,6 +156,7 @@ pip install -r requirements.txt
 #   rapid-api-key.json, headcountlabs-api-key.json
 # or set RAPIDAPI_KEY and HEADCOUNTLABS_API_KEY environment variables
 
+python -m pytest -q                 # regression tests
 python run_pipeline.py              # ingest -> transform -> publish
 streamlit run app.py
 ```
@@ -155,6 +180,9 @@ python run_pipeline.py --skip-jsearch                        # save JSearch quot
 - Salary: only 4% of ads state pay.
 - Trends are early until several weeks of history exist; small roles (Analytics Engineer, BI) have small samples.
 - Regex skill matching can miss unusual phrasing; the new-term review keeps the dictionary current.
+- Recruiter ads list the agency as employer, not the client company (flagged as agency ads).
+- JSearch's free plan allows 200 calls a month; when it runs out the weekly run uses Headcount only.
+- GitHub's scheduled runs can start hours late on busy days.
 
 ---
 
