@@ -28,6 +28,11 @@ import transform_jobs as tj  # noqa: E402
     ("Data Manager", "data_leadership"),
     ("Data Centre Technician", "noise"),
     ("Data Entry Clerk", "other"),
+    # found in the 50-job accuracy check (Dec 2026)
+    ("Data Analyst: Build Dashboards & Drive Strategic Insights", "data_analyst"),
+    ("Remote Data Analyst: Insights & Dashboards for Impact", "data_analyst"),
+    ("Global Markets Analytics Intern - Power BI & Dashboards", "bi"),
+    ("Power BI Dashboard Developer", "bi"),
     ("Data Protection Officer", "other"),
 ])
 def test_classify(title, expected):
@@ -152,3 +157,15 @@ def test_skills(text, skill, present):
 ])
 def test_agency(employer, text, expected):
     assert bool(tj.AGENCY_NAME.search(employer) or tj.AGENCY_TEXT.search(text)) is expected
+
+
+# ---------- deduplication ----------
+def test_employer_spacing_does_not_split_a_job():
+    # accuracy check: the same Advanced Energy ad came in from two sources as two jobs
+    a = tj.compact_key("sr data analyst process excellence|advanced energy")
+    b = tj.compact_key("sr data analyst process excellence|advancedenergy")
+    assert a == b
+
+
+def test_different_employers_stay_apart():
+    assert tj.compact_key("data engineer|grab") != tj.compact_key("data engineer|grabfood")

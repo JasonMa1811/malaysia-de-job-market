@@ -45,7 +45,8 @@ ROLE_RULES = [
     ("data_engineer", r"data engineer|data engineering|\betl\b|data platform|data warehouse|\bedw\b"
                       r"|big data|databricks|informatica|snowflake|data architect|data ingestion"
                       r"|data pipeline|data factory|data (?:(?:&|and) )?ai engineer|data devops|データエンジニア|データ基盤"),
-    ("bi", r"business intelligence|\bbi\b|power bi|dashboard|\bsac\b"),
+    # "dashboard" only as a job type ("Dashboard Developer"): "Data Analyst: Insights & Dashboards" stays an analyst
+    ("bi", r"business intelligence|\bbi\b|power bi|dashboard (?:developer|engineer|specialist|designer)|\bsac\b"),
     ("data_analyst", r"data analy|analyst|analytics manager|data governance|data steward|data quality|master data"
                      r"|データアナリスト|データ分析|アナリスト"),
     # Generic data leadership titles that name no single function ("Head of Data", "Data Lead").
@@ -338,6 +339,12 @@ def extract_skills(text):
     return sorted(name for name, (_, pattern) in SKILLS.items() if pattern.search(text))
 
 
+def compact_key(key):
+    """title|employer with spaces and punctuation removed, so "Advanced Energy" and "AdvancedEnergy" match."""
+    title, _, employer = (key or "").partition("|")
+    return re.sub(r"[^a-z0-9]", "", title.lower()) + "|" + re.sub(r"[^a-z0-9]", "", employer.lower())
+
+
 def pick_best(group):
     # prefer full ads over aggregator summaries, then the longest description
     return max(group, key=lambda r: (r["is_summary"] == "0", int(r["desc_chars"] or 0)))
@@ -398,7 +405,7 @@ def main(argv=None):
         r["is_summary"] = "1" if is_agg or int(r["desc_chars"]) < SUMMARY_CHARS else "0"
 
     # 2. dedup across publishers, keep the best copy. Two rows are the same job if they share
-    #    dedup_key (title|employer) OR the same title + identical full description: the second
+    #    dedup_key (title|employer, spacing ignored) OR the same title + identical full description: the second
     #    catches employer-name variants ("EY" / "Ernst & Young" / blank, "DXC" / "Dxctechnology").
     parent = list(range(len(rows)))
 
@@ -410,7 +417,7 @@ def main(argv=None):
 
     first_of = {}
     for i, r in enumerate(rows):
-        keys = [("k", r["dedup_key"])]
+        keys = [("k", compact_key(r["dedup_key"]))]
         desc = r["job_description"] or ""
         if len(desc) >= SUMMARY_CHARS:
             # same full ad text = same job, even when an aggregator renames the title or employer
