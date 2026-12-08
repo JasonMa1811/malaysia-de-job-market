@@ -83,17 +83,25 @@ def dedup_key(job):
     return f"{norm(job.get('job_title'))}|{norm(job.get('employer_name'))}"
 
 
+class QuotaExhausted(Exception):
+    """RapidAPI keeps answering 429: the plan's monthly quota (or rate limit) is used up."""
+
+
 def fetch(params):
     for attempt in range(1, 4):
         r = requests.get(URL, headers=HEADERS, params=params, timeout=60)
         if r.status_code == 200:
             return r.json()
+        if r.status_code == 429 and "quota" in r.text.lower():
+            raise QuotaExhausted(r.text[:200])   # monthly quota: retrying won't help
         if r.status_code in (429, 500, 502, 503, 504):
             wait = 5 * attempt
             print(f"  HTTP {r.status_code}, retry {attempt}/3 in {wait}s")
             time.sleep(wait)
             continue
         raise SystemExit(f"HTTP {r.status_code}: {r.text[:300]}")
+    if r.status_code == 429:
+        raise QuotaExhausted(r.text[:200])
     raise SystemExit("Gave up after 3 retries")
 
 
@@ -215,7 +223,13 @@ def main(argv=None):
             if cursor:
                 params["cursor"] = cursor
 
-            body = fetch(params)
+            try:
+                body = fetch(params)
+            except QuotaExhausted as e:
+                # keep what this run already fetched and let the pipeline carry on with Headcount
+                print(f"  JSearch quota used up (HTTP 429), stopping and saving what we have. {e}")
+                budget_hit = True
+                break
             calls += 1
 
             # bronze: keep the untouched response
@@ -239,10 +253,10 @@ def main(argv=None):
                     row["first_seen_at"] = old["first_seen_at"]
                     row["job_posted_at_utc"] = old.get("job_posted_at_utc") or row["job_posted_at_utc"]   # first value wins
                     # keep every query that ever matched this job, not just the last one
-                    queries = [q for q in (old.get("search_query") or "").split(";") if q]
-                    if query not in queries:
-                        queries.append(query)
-                    row["search_query"] = ";".join(queries)
+                    matched = [q for q in (old.get("search_query") or "").split(";") if q]
+                    if query not in matched:
+                        matched.append(query)
+                    row["search_query"] = ";".join(matched)
                 else:
                     new_per_query[query] += 1
                 if uid not in seen_this_run and uid not in silver:

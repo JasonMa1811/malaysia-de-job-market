@@ -17,11 +17,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 
 
-def step(name, script, *args):
+def step(name, script, *args, optional=False):
     print(f"\n=== {name} ===", flush=True)
     start = time.time()
     result = subprocess.run([sys.executable, str(ROOT / script), *args], cwd=ROOT)
     if result.returncode != 0:
+        if optional:   # e.g. JSearch quota gone: still publish this week's Headcount data
+            print(f"!!! Step '{name}' failed (exit {result.returncode}). Continuing without it.", flush=True)
+            return
         raise SystemExit(f"Step '{name}' failed (exit {result.returncode}). Stopping.")
     print(f"--- {name} done in {time.time() - start:.0f}s", flush=True)
 
@@ -39,7 +42,7 @@ def main(argv=None):
     step("Ingest Headcount Labs", "ingestion/ingest_headcount.py", "--max-records", args.headcount_max_records)
     if not args.skip_jsearch:
         step("Ingest JSearch", "ingestion/ingest_jsearch.py",
-             "--date-posted", args.jsearch_date_posted, "--max-calls", args.jsearch_max_calls)
+             "--date-posted", args.jsearch_date_posted, "--max-calls", args.jsearch_max_calls, optional=True)
     step("Transform", "transform/transform_jobs.py")
     step("Publish dashboard data", "transform/publish.py", "--date-field", args.trend_date_field)
     print("\nPipeline finished.")
