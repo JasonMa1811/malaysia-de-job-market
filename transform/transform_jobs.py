@@ -147,7 +147,11 @@ SKILLS = {
     "Kubernetes": ("devops", r"kubernetes|\bk8s\b"),
     "Terraform": ("devops", r"\bterraform\b|infrastructure[- ]as[- ]code|\biac\b"),
     # ML / AI
-    "Machine Learning": ("ml_ai", r"machine learning|\bml\b|機械学習"),
+    # algorithm names roll up into Machine Learning instead of being tracked one by one
+    "Machine Learning": ("ml_ai", r"machine learning|\bml\b|deep learning|neural net|random forest|xgboost|lightgbm"
+                                  r"|gradient boost|decision trees?|scikit|sklearn|(?:linear|logistic) regression"
+                                  r"|regression models?|classification models?|classifiers?|k-means|clustering algorithms?"
+                                  r"|機械学習"),
     "GenAI / LLM": ("ml_ai", r"\bllms?\b|generative ai|\bgen\s?ai\b|\brag\b|large language|copilot|openai|\bchatgpt\b|\bclaude\b|\bgemini\b|生成ai"),
     "TensorFlow / PyTorch": ("ml_ai", r"tensorflow|pytorch|keras"),
     "MLflow": ("ml_ai", r"\bmlflow\b"),
@@ -335,6 +339,27 @@ def education(text):
     return levels[0], master_pref, fields
 
 
+# ---------- soft skills: tracked separately from the tech skills above ----------
+# Shown as their own chart; never mixed into tech skill shares, match scores or trends.
+SOFT_SKILLS = {
+    "Communication": r"communication skills?|communicat(?:e|ing) (?:clearly|effectively|with)|verbal and written"
+                     r"|written and verbal|(?:excellent|strong|good) communication",
+    "Presentation / storytelling": r"presentation skills?|\bpresent(?:ing)? (?:findings|insights|results|to)|storytelling"
+                                   r"|story-telling|data stor(?:y|ies)|powerpoint",
+    "Stakeholder management": r"stakeholder",
+    "Problem solving": r"problem[- ]solv|critical thinking|analytical (?:thinking|mind)",
+    "Teamwork / collaboration": r"team ?player|teamwork|collaborat",
+    "Leadership / mentoring": r"\bmentor|coaching|people management|lead(?:ing)? (?:a |the )?team|team lead",
+    "Attention to detail": r"attention to detail|detail[- ]oriented|meticulous",
+    "Business acumen": r"business acumen|business understanding|commercial awareness|business sense",
+}
+SOFT_SKILLS = {name: re.compile(pat, re.I | re.A) for name, pat in SOFT_SKILLS.items()}
+
+
+def extract_soft_skills(text):
+    return sorted(name for name, pattern in SOFT_SKILLS.items() if pattern.search(text))
+
+
 def extract_skills(text):
     return sorted(name for name, (_, pattern) in SKILLS.items() if pattern.search(text))
 
@@ -465,8 +490,10 @@ def main(argv=None):
             r["min_years_exp"] = "" if yrs is None else yrs
             r["min_degree"], r["master_preferred"], fields = education(r["job_description"])
             r["degree_fields"] = ";".join(fields)
+            r["soft_skills"] = ";".join(extract_soft_skills(r["job_description"]))
         else:
             r["min_years_exp"], r["min_degree"], r["master_preferred"], r["degree_fields"] = "", "", "", ""
+            r["soft_skills"] = ""
         r["is_manufacturing"] = "1" if MANUFACTURING.search(text) else "0"
         if r["is_relevant"] == "1":
             for s in skills:
@@ -516,7 +543,7 @@ def main(argv=None):
                   "source_name", "all_sources", "job_publisher", "all_publishers", "n_copies", "job_city", "job_state", "job_country",
                   "job_is_remote", "job_employment_type", "job_posted_at_utc", "first_seen_at",
                   "salary_min_month", "salary_max_month", "salary_type", "salary_text",
-                  "n_skills", "skills", "min_years_exp", "min_degree", "master_preferred", "degree_fields",
+                  "n_skills", "skills", "soft_skills", "min_years_exp", "min_degree", "master_preferred", "degree_fields",
                   "is_manufacturing", "desc_chars", "job_apply_link", "search_query", "job_description"]
     write_csv(outdir / "jobs_clean.csv", clean, clean_cols)
     write_csv(outdir / "job_skills.csv", skill_rows, ["job_uid", "role_family", "skill", "category", "is_open"])

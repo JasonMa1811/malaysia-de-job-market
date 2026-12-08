@@ -49,6 +49,7 @@ select
 
     nullif(skills, '')                                            as skills,
     safe_cast(n_skills as int64)                                  as n_skills,
+    nullif(soft_skills, '')                                       as soft_skills,
     safe_cast(nullif(min_years_exp, '') as int64)                 as min_years_exp,
     nullif(min_degree, '')                                        as min_degree,
     case master_preferred when '1' then true when '0' then false end as master_preferred,

@@ -169,3 +169,25 @@ def test_employer_spacing_does_not_split_a_job():
 
 def test_different_employers_stay_apart():
     assert tj.compact_key("data engineer|grab") != tj.compact_key("data engineer|grabfood")
+
+
+# ---------- soft skills (separate from tech skills) and ML roll-up ----------
+def test_soft_skills_found():
+    text = ("Excellent communication skills. Able to present findings to senior stakeholders "
+            "with clear data storytelling. Detail-oriented team player.")
+    assert tj.extract_soft_skills(text) == ["Attention to detail", "Communication", "Presentation / storytelling",
+                                            "Stakeholder management", "Teamwork / collaboration"]
+
+
+def test_soft_skills_never_counted_as_tech_skills():
+    assert tj.extract_skills("Excellent communication and stakeholder management") == []
+
+
+@pytest.mark.parametrize("text", ["Experience with random forest and XGBoost", "Build deep learning models",
+                                  "logistic regression, decision trees", "scikit-learn"])
+def test_ml_algorithms_roll_up_to_machine_learning(text):
+    assert "Machine Learning" in tj.extract_skills(text)
+
+
+def test_regression_testing_is_not_machine_learning():
+    assert "Machine Learning" not in tj.extract_skills("Perform regression testing and UAT")

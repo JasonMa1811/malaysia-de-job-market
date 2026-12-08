@@ -114,12 +114,13 @@ def load(cc, version):
             jobs["seniority"] = "Mid"
         jobs["seniority"] = jobs["seniority"].fillna("Mid")
         for col, default in [("min_years_exp", None), ("min_degree", ""), ("master_preferred", 0),
-                             ("degree_fields", ""), ("is_manufacturing", 0), ("is_stale", 0), ("is_agency", 0)]:
+                             ("degree_fields", ""), ("soft_skills", ""), ("is_manufacturing", 0), ("is_stale", 0), ("is_agency", 0)]:
             if col not in jobs:
                 jobs[col] = default
         jobs["min_years_exp"] = pd.to_numeric(jobs["min_years_exp"], errors="coerce")
         jobs["min_degree"] = jobs["min_degree"].fillna("")
         jobs["degree_fields"] = jobs["degree_fields"].fillna("")
+        jobs["soft_skills"] = jobs["soft_skills"].fillna("")
         for col in ["is_stale", "is_agency"]:
             jobs[col] = pd.to_numeric(jobs[col], errors="coerce").fillna(0).astype(int)
     meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").exists() else {}
@@ -552,6 +553,19 @@ with tab_req:
             show(bar_h(fdf, "pct", "field", "% of ads that state a degree", suffix="%",
                        tooltip=["field", "ads", alt.Tooltip("pct:Q", format=".0f")]))
             st.caption("An ad can list several fields (\"Computer Science, Statistics or related\"), so shares add up to more than 100%.")
+
+        st.subheader("Soft skills asked for")
+        soft = sub["soft_skills"].str.split(";").explode()
+        soft = soft[soft.astype(bool)]
+        if len(soft):
+            sdf = soft.value_counts().rename_axis("skill").reset_index(name="ads")
+            sdf["pct"] = 100 * sdf["ads"] / max(len(sub), 1)
+            show(bar_h(sdf, "pct", "skill", "% of full ads", suffix="%",
+                       tooltip=["skill", "ads", alt.Tooltip("pct:Q", format=".0f")]))
+            st.caption(f"Share of {len(sub)} full ads ({ROLE_LABELS[role_r]}) that mention each soft skill. "
+                       "Kept separate from the tech skills, so they never change tech skill shares or match scores.")
+        else:
+            st.caption("Soft skills arrive with the next pipeline run.")
 
 # ---------- rising skills ----------
 with tab_trend:
