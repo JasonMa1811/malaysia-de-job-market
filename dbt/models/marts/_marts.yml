@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: fct_job_posting
+    description: >
+      Fact table. One row per deduplicated job ad. Filter on is_live for the dashboard's numbers.
+    columns:
+      - name: job_uid
+        description: Stable job id from the source (Headcount Labs id or JSearch id).
+        data_tests: [unique, not_null]
+      - name: employer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_employer')
+                field: employer_key
+      - name: is_live
+        description: Relevant data role, still open, and not a stale (180+ day) ad.
+        data_tests: [not_null]
+      - name: seniority_rank
+        data_tests: [not_null]
+      - name: salary_min_myr_month
+        description: Monthly salary floor in MYR, for the few ads that state pay.
+        data_tests:
+          - non_negative
+
+  - name: dim_employer
+    description: One row per employer.
+    columns:
+      - name: employer_key
+        data_tests: [unique, not_null]
+      - name: employer_name
+        data_tests: [not_null]
+      - name: is_agency
+        description: True if any of the employer's ads looks like a recruiter or outsourcing ad.
+
+  - name: dim_skill
+    description: One row per skill in the skill dictionary.
+    columns:
+      - name: skill_key
+        data_tests: [unique, not_null]
+      - name: skill
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [language, database, cloud, platform, processing, orchestration, bi,
+                         devops, ml_ai, concept, business_system]
+
+  - name: bridge_job_skill
+    description: Links jobs and skills (many-to-many). One row per job x skill.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [job_uid, skill_key]
+      - same_row_count_as:
+          arguments:
+            compare_to: ref('stg_job_skills')
+    columns:
+      - name: job_uid
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_job_posting')
+                field: job_uid
+      - name: skill_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_skill')
+                field: skill_key
+
+  - name: mart_skill_demand
+    description: Skill share of live jobs per role family, rebuilt in SQL from the star schema.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [role_family, skill]
