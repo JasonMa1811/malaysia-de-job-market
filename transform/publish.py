@@ -31,7 +31,7 @@ MIN_COHORT = 15   # min ads in both recent and older groups before a role's tren
 FAMILIES = ["data_engineer", "analytics_engineer", "data_analyst", "bi", "data_scientist", "data_leadership"]
 JOB_COLUMNS = ["job_uid", "job_title", "employer_name", "role_family", "seniority", "is_summary", "all_sources",
                "job_state", "job_city", "job_employment_type", "job_posted_at_utc", "first_seen_at",
-               "salary_min_month", "salary_max_month", "salary_type", "skills", "n_skills",
+               "salary_min_month", "salary_max_month", "salary_type", "skills", "soft_skills", "n_skills",
                "min_years_exp", "min_degree", "master_preferred", "degree_fields", "is_manufacturing",
                "is_stale", "is_agency", "job_apply_link"]
 

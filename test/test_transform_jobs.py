@@ -28,6 +28,11 @@ import transform_jobs as tj  # noqa: E402
     ("Data Manager", "data_leadership"),
     ("Data Centre Technician", "noise"),
     ("Data Entry Clerk", "other"),
+    # found in the 50-job accuracy check (Dec 2026)
+    ("Data Analyst: Build Dashboards & Drive Strategic Insights", "data_analyst"),
+    ("Remote Data Analyst: Insights & Dashboards for Impact", "data_analyst"),
+    ("Global Markets Analytics Intern - Power BI & Dashboards", "bi"),
+    ("Power BI Dashboard Developer", "bi"),
     ("Data Protection Officer", "other"),
 ])
 def test_classify(title, expected):
@@ -152,3 +157,37 @@ def test_skills(text, skill, present):
 ])
 def test_agency(employer, text, expected):
     assert bool(tj.AGENCY_NAME.search(employer) or tj.AGENCY_TEXT.search(text)) is expected
+
+
+# ---------- deduplication ----------
+def test_employer_spacing_does_not_split_a_job():
+    # accuracy check: the same Advanced Energy ad came in from two sources as two jobs
+    a = tj.compact_key("sr data analyst process excellence|advanced energy")
+    b = tj.compact_key("sr data analyst process excellence|advancedenergy")
+    assert a == b
+
+
+def test_different_employers_stay_apart():
+    assert tj.compact_key("data engineer|grab") != tj.compact_key("data engineer|grabfood")
+
+
+# ---------- soft skills (separate from tech skills) and ML roll-up ----------
+def test_soft_skills_found():
+    text = ("Excellent communication skills. Able to present findings to senior stakeholders "
+            "with clear data storytelling. Detail-oriented team player.")
+    assert tj.extract_soft_skills(text) == ["Attention to detail", "Communication", "Presentation / storytelling",
+                                            "Stakeholder management", "Teamwork / collaboration"]
+
+
+def test_soft_skills_never_counted_as_tech_skills():
+    assert tj.extract_skills("Excellent communication and stakeholder management") == []
+
+
+@pytest.mark.parametrize("text", ["Experience with random forest and XGBoost", "Build deep learning models",
+                                  "logistic regression, decision trees", "scikit-learn"])
+def test_ml_algorithms_roll_up_to_machine_learning(text):
+    assert "Machine Learning" in tj.extract_skills(text)
+
+
+def test_regression_testing_is_not_machine_learning():
+    assert "Machine Learning" not in tj.extract_skills("Perform regression testing and UAT")

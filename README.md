@@ -85,6 +85,17 @@ data architects), BI, data analyst (including data governance and stewardship), 
 "Head of Data" or "Data Lead". Each job also gets a seniority level from its title. Japanese titles are supported for
 multi-country runs. Every misclassified ad found by hand becomes a regression test (see `test/`).
 
+**Accuracy check (AI-assisted, human-reviewed, Dec 2026).** 50 live jobs were picked at random. Claude did a first
+pass on the ads it could open, then every row was checked by hand against the ad.
+- *Role:* 36 of 43 checkable jobs marked correct (84%). Three of the "wrong" ones were roles grouped on purpose
+  (Data Architect and Informatica developer count as Data Engineer, AI Engineer as Data Scientist / ML); counting
+  those as correct and removing one duplicate ad gives **38 of 42 (90%)**.
+- *Skills:* 30 of 37 marked correct (81%). This is a lower bound: the review also counted missing soft skills and
+  office tools (communication, PowerPoint, PDF), which are not part of the tech skill list.
+- *Fixed after the check:* a duplicate ad that differed only in employer spacing ("Advanced Energy" /
+  "AdvancedEnergy"), and "Data Analyst: ... Dashboards" titles that were labelled BI. Both are now regression tests.
+- *Not checked:* 7 of the 50 ads (closed, or the page showed no job text).
+
 **Ad-quality rules.**
 - *Gig / AI-training work* titled "Data Analyst" (map and search raters, per-task contractors) is excluded.
 - *Agency ads* (recruiters and outsourcing firms posting for a client, found by name or "our client" in the text,
@@ -94,12 +105,17 @@ multi-country runs. Every misclassified ad found by hand becomes a regression te
 - *Posting dates*: when JSearch gives no date, it is read from "N days ago"; failing that, the explorer shows the
   date the ad was first seen (only for ads found after the initial backfill, so old ads never look new).
 
-**Skill shares.** About 60 skills matched with regex on **full ads only**: aggregator summaries rarely list
+**Soft skills.** Communication, presentation / storytelling, stakeholder management, problem solving, teamwork,
+leadership, attention to detail and business acumen are read from full ads into their own column and chart. They
+are kept apart from the tech skills, so they never change tech skill shares, match scores or trends. Machine-learning
+algorithm names (random forest, XGBoost, regression models ...) count under Machine Learning rather than one by one.
+
+**Skill shares.** About 70 skills matched with regex on **full ads only**: aggregator summaries rarely list
 tools, so including them would understate every skill. Shares are recomputed by hand in validation.
 
 **Trends.** Skill share in ads posted in the last 60 days vs 60 to 365 days ago:
 - all-roles trends re-weight older ads to the recent role mix, so a shift in role mix is not mistaken for a skill trend;
-- ~60 skills are tested at once, so a trend is only marked "likely real" after a Benjamini-Hochberg correction (q < 0.10);
+- ~70 skills are tested at once, so a trend is only marked "likely real" after a Benjamini-Hochberg correction (q < 0.10);
 - older ads that are still open skew toward hard-to-fill roles; once weekly history exists, trends switch to the
   date each job was first seen (`--date-field first_seen_at`).
 
@@ -153,7 +169,7 @@ and the rest of the pipeline runs as before.
 - **Check my skills**: pick your skills, get a match score per role, the top skills to learn next, and the jobs that fit
   you best (filter by your level and years of experience)
 - **Requirements**: years of experience asked (by role and by level), minimum degree, Master's-preferred share,
-  and the degree fields employers list
+  the degree fields employers list, and the soft skills ads ask for
 - **Skills by role**: top skills per role, a role-by-skill heatmap, a two-role comparison, and skills by seniority
   (Intern/Junior to Manager/Head, from the job title)
 - **Rising skills**: recent vs older ads, with significance marking

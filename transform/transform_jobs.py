@@ -45,7 +45,8 @@ ROLE_RULES = [
     ("data_engineer", r"data engineer|data engineering|\betl\b|data platform|data warehouse|\bedw\b"
                       r"|big data|databricks|informatica|snowflake|data architect|data ingestion"
                       r"|data pipeline|data factory|data (?:(?:&|and) )?ai engineer|data devops|データエンジニア|データ基盤"),
-    ("bi", r"business intelligence|\bbi\b|power bi|dashboard|\bsac\b"),
+    # "dashboard" only as a job type ("Dashboard Developer"): "Data Analyst: Insights & Dashboards" stays an analyst
+    ("bi", r"business intelligence|\bbi\b|power bi|dashboard (?:developer|engineer|specialist|designer)|\bsac\b"),
     ("data_analyst", r"data analy|analyst|analytics manager|data governance|data steward|data quality|master data"
                      r"|データアナリスト|データ分析|アナリスト"),
     # Generic data leadership titles that name no single function ("Head of Data", "Data Lead").
@@ -146,7 +147,11 @@ SKILLS = {
     "Kubernetes": ("devops", r"kubernetes|\bk8s\b"),
     "Terraform": ("devops", r"\bterraform\b|infrastructure[- ]as[- ]code|\biac\b"),
     # ML / AI
-    "Machine Learning": ("ml_ai", r"machine learning|\bml\b|機械学習"),
+    # algorithm names roll up into Machine Learning instead of being tracked one by one
+    "Machine Learning": ("ml_ai", r"machine learning|\bml\b|deep learning|neural net|random forest|xgboost|lightgbm"
+                                  r"|gradient boost|decision trees?|scikit|sklearn|(?:linear|logistic) regression"
+                                  r"|regression models?|classification models?|classifiers?|k-means|clustering algorithms?"
+                                  r"|機械学習"),
     "GenAI / LLM": ("ml_ai", r"\bllms?\b|generative ai|\bgen\s?ai\b|\brag\b|large language|copilot|openai|\bchatgpt\b|\bclaude\b|\bgemini\b|生成ai"),
     "TensorFlow / PyTorch": ("ml_ai", r"tensorflow|pytorch|keras"),
     "MLflow": ("ml_ai", r"\bmlflow\b"),
@@ -334,8 +339,35 @@ def education(text):
     return levels[0], master_pref, fields
 
 
+# ---------- soft skills: tracked separately from the tech skills above ----------
+# Shown as their own chart; never mixed into tech skill shares, match scores or trends.
+SOFT_SKILLS = {
+    "Communication": r"communication skills?|communicat(?:e|ing) (?:clearly|effectively|with)|verbal and written"
+                     r"|written and verbal|(?:excellent|strong|good) communication",
+    "Presentation / storytelling": r"presentation skills?|\bpresent(?:ing)? (?:findings|insights|results|to)|storytelling"
+                                   r"|story-telling|data stor(?:y|ies)|powerpoint",
+    "Stakeholder management": r"stakeholder",
+    "Problem solving": r"problem[- ]solv|critical thinking|analytical (?:thinking|mind)",
+    "Teamwork / collaboration": r"team ?player|teamwork|collaborat",
+    "Leadership / mentoring": r"\bmentor|coaching|people management|lead(?:ing)? (?:a |the )?team|team lead",
+    "Attention to detail": r"attention to detail|detail[- ]oriented|meticulous",
+    "Business acumen": r"business acumen|business understanding|commercial awareness|business sense",
+}
+SOFT_SKILLS = {name: re.compile(pat, re.I | re.A) for name, pat in SOFT_SKILLS.items()}
+
+
+def extract_soft_skills(text):
+    return sorted(name for name, pattern in SOFT_SKILLS.items() if pattern.search(text))
+
+
 def extract_skills(text):
     return sorted(name for name, (_, pattern) in SKILLS.items() if pattern.search(text))
+
+
+def compact_key(key):
+    """title|employer with spaces and punctuation removed, so "Advanced Energy" and "AdvancedEnergy" match."""
+    title, _, employer = (key or "").partition("|")
+    return re.sub(r"[^a-z0-9]", "", title.lower()) + "|" + re.sub(r"[^a-z0-9]", "", employer.lower())
 
 
 def pick_best(group):
@@ -398,7 +430,7 @@ def main(argv=None):
         r["is_summary"] = "1" if is_agg or int(r["desc_chars"]) < SUMMARY_CHARS else "0"
 
     # 2. dedup across publishers, keep the best copy. Two rows are the same job if they share
-    #    dedup_key (title|employer) OR the same title + identical full description: the second
+    #    dedup_key (title|employer, spacing ignored) OR the same title + identical full description: the second
     #    catches employer-name variants ("EY" / "Ernst & Young" / blank, "DXC" / "Dxctechnology").
     parent = list(range(len(rows)))
 
@@ -410,7 +442,7 @@ def main(argv=None):
 
     first_of = {}
     for i, r in enumerate(rows):
-        keys = [("k", r["dedup_key"])]
+        keys = [("k", compact_key(r["dedup_key"]))]
         desc = r["job_description"] or ""
         if len(desc) >= SUMMARY_CHARS:
             # same full ad text = same job, even when an aggregator renames the title or employer
@@ -458,8 +490,10 @@ def main(argv=None):
             r["min_years_exp"] = "" if yrs is None else yrs
             r["min_degree"], r["master_preferred"], fields = education(r["job_description"])
             r["degree_fields"] = ";".join(fields)
+            r["soft_skills"] = ";".join(extract_soft_skills(r["job_description"]))
         else:
             r["min_years_exp"], r["min_degree"], r["master_preferred"], r["degree_fields"] = "", "", "", ""
+            r["soft_skills"] = ""
         r["is_manufacturing"] = "1" if MANUFACTURING.search(text) else "0"
         if r["is_relevant"] == "1":
             for s in skills:
@@ -509,7 +543,7 @@ def main(argv=None):
                   "source_name", "all_sources", "job_publisher", "all_publishers", "n_copies", "job_city", "job_state", "job_country",
                   "job_is_remote", "job_employment_type", "job_posted_at_utc", "first_seen_at",
                   "salary_min_month", "salary_max_month", "salary_type", "salary_text",
-                  "n_skills", "skills", "min_years_exp", "min_degree", "master_preferred", "degree_fields",
+                  "n_skills", "skills", "soft_skills", "min_years_exp", "min_degree", "master_preferred", "degree_fields",
                   "is_manufacturing", "desc_chars", "job_apply_link", "search_query", "job_description"]
     write_csv(outdir / "jobs_clean.csv", clean, clean_cols)
     write_csv(outdir / "job_skills.csv", skill_rows, ["job_uid", "role_family", "skill", "category", "is_open"])
