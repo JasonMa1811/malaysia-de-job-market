@@ -110,6 +110,7 @@ def load(cc, version):
         use_seen = posted.isna() & (seen > backfill_end)
         jobs["date_is_seen"] = use_seen.astype(int)
         jobs["posted"] = posted.where(~use_seen, seen).dt.date
+        jobs["added"] = seen.dt.date   # when the pipeline first collected the ad, whatever its posting date
         if "seniority" not in jobs:
             jobs["seniority"] = "Mid"
         jobs["seniority"] = jobs["seniority"].fillna("Mid")
@@ -665,15 +666,16 @@ with tab_jobs:
     st.caption(f"{len(view)} of {len(jobs_all) if show_stale else len(jobs)} jobs. "
                + ("Includes stale ads (still listed 180+ days after posting)." if show_stale
                   else f"{n_stale} stale ads (180+ days old) hidden; switch on to see them.")
-               + " When a source gives no posting date, Posted shows the date we first saw the ad.")
+               + " Newest finds first: Added is the day we first saw the ad, Posted is the employer's date."
+               + " When a source gives no posting date, Posted shows the Added date (blank for the first few days' ads).")
     st.dataframe(
-        view.sort_values("posted", ascending=False)[
-            ["job_title", "employer_name", "note", "role", "seniority", "min_years_exp", "job_state", "posted",
+        view.sort_values(["added", "posted"], ascending=False)[
+            ["job_title", "employer_name", "note", "role", "seniority", "min_years_exp", "job_state", "added", "posted",
              "job_apply_link", "skills"]],
         hide_index=True, width="stretch", height=560,
         column_config={"job_title": "Title", "employer_name": "Employer", "note": "Note", "role": "Role", "seniority": "Level",
                        "min_years_exp": st.column_config.NumberColumn("Yrs", format="%d"),
-                       "job_state": "State", "posted": "Posted",
+                       "job_state": "State", "added": "Added", "posted": "Posted",
                        "skills": st.column_config.TextColumn("Skills", width="large"),
                        "job_apply_link": st.column_config.LinkColumn("Link", display_text="Open")})
 

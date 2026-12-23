@@ -104,6 +104,8 @@ pass on the ads it could open, then every row was checked by hand against the ad
   and shown in the job explorer only on request.
 - *Posting dates*: when JSearch gives no date, it is read from "N days ago"; failing that, the explorer shows the
   date the ad was first seen (only for ads found after the initial backfill, so old ads never look new).
+- *Added date*: the job explorer sorts by the day the pipeline first saw an ad, so each week's new finds come first even
+  if the employer posted them earlier. When copies of a job are merged, the earliest first-seen date is kept.
 
 **Soft skills.** Communication, presentation / storytelling, stakeholder management, problem solving, teamwork,
 leadership, attention to detail and business acumen are read from full ads into their own column and chart. They
